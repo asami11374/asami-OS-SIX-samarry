@@ -1,0 +1,3789 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ベッド稼働率・入退所状況 2026-07-07 v3.16.0｜7/6正本反映</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#172033;--muted:#667085;--line:#d9e1ea;--soft:#f7f8fa;--paper:#fff;--blue:#2563eb;--blue-soft:#eaf2ff;--green:#15803d;--green-soft:#dcfce7;--mint:#bbf7d0;--amber:#d97706;--amber-soft:#fef3c7;--red:#dc2626;--red-soft:#fee2e2;--slate:#475569}
+body{font-family:"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--soft);color:var(--ink);line-height:1.58;padding:18px}
+.shell{max-width:1360px;margin:0 auto}
+header{display:flex;gap:14px;align-items:flex-end;justify-content:space-between;border-bottom:3px solid var(--ink);padding:6px 0 12px;margin-bottom:14px}
+h1{font-size:24px;letter-spacing:0}.meta,.note{font-size:12px;color:var(--muted)}.meta{text-align:right}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.nav a{border:1px solid #cfd7df;background:#fff;color:#334155;border-radius:5px;padding:6px 12px;font-size:12px;font-weight:800;text-decoration:none}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:12px}.kpi{background:#fff;border:1px solid var(--line);border-radius:7px;padding:12px;min-height:104px}.kpi small{display:block;color:var(--muted);font-size:11px;font-weight:800;margin-bottom:5px}.kpi b{display:block;font-size:27px;line-height:1.05;letter-spacing:0}.kpi span{display:block;font-size:11px;color:#475569;margin-top:7px}.kpi.alert b{color:var(--red)}.kpi.good b{color:var(--green)}
+.badge-row{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}.badge{background:#fff;border:1px solid var(--line);border-radius:7px;padding:12px}.badge h2{font-size:14px;margin-bottom:7px}.badge p{font-size:12px;color:#475569;margin-top:6px}.badge.info{border-left:5px solid var(--blue)}.badge.warn{border-left:5px solid var(--amber)}.badge.ok{border-left:5px solid var(--green)}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:12px;margin-bottom:12px}.panel,.band{background:#fff;border:1px solid var(--line);border-radius:7px;overflow:hidden}.panel h2,.band h2{font-size:14px;padding:10px 12px;background:var(--ink);color:#fff;letter-spacing:0}.panel-body{padding:12px}.panel-note{font-size:12px;color:#475569;margin-top:10px}.chart-box{height:300px}.svg-box{display:flex;align-items:center;justify-content:center;background:#f8fafc;border:1px solid var(--line);border-radius:7px;padding:8px}
+.allocation{width:100%;height:50px;display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#f8fafc}.seg{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:900;text-align:center;white-space:nowrap}.seg.honnyu{background:var(--blue)}.seg.short{background:var(--green)}.seg.hospital{background:var(--amber);color:#271300}.seg.empty{background:var(--mint);color:#14532d}.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.legend div{border:1px solid var(--line);border-radius:6px;padding:8px;font-size:11px;color:#475569;background:#fff}.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}.sw.blue{background:var(--blue)}.sw.green{background:var(--green)}.sw.amber{background:var(--amber)}.sw.mint{background:var(--mint);border:1px solid #86efac}
+.target-row{margin-bottom:14px}.target-head{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:5px}.target-track{height:22px;background:#edf2f7;border-radius:999px;position:relative;overflow:hidden}.target-track i{display:block;height:100%;border-radius:999px}.target-track .target-mark{position:absolute;top:0;bottom:0;width:2px;background:#111827}.target-row .delta{font-size:12px;font-weight:900}.delta.neg{color:var(--red)}.delta.pos{color:var(--green)}
+.floor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.floor-card{border:1px solid var(--line);border-radius:7px;padding:12px;background:#fff}.floor-card small{display:block;color:var(--muted);font-size:11px;font-weight:800}.floor-card b{font-size:25px;line-height:1.1}.floor-card span{display:block;color:#475569;font-size:11px;margin-top:4px}.bar{height:9px;background:#edf2f7;border-radius:999px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--blue))}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(145px,1fr));gap:8px}.flow-node{position:relative;border:1px solid var(--line);background:#fff;border-radius:7px;padding:10px;min-height:104px}.flow-node:after{content:"";position:absolute;right:-8px;top:46px;border-left:8px solid #94a3b8;border-top:6px solid transparent;border-bottom:6px solid transparent}.flow-node:last-child:after{display:none}.flow-node p{font-size:11px;color:#475569;margin-top:6px}
+.tag{display:inline-block;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:900}.tag.red{background:var(--red-soft);color:#991b1b}.tag.amber{background:var(--amber-soft);color:#854d0e}.tag.blue{background:var(--blue-soft);color:#1d4ed8}.tag.green{background:var(--green-soft);color:#166534}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}.note-card{background:#fff;border:1px solid var(--line);border-radius:7px;padding:10px;font-size:12px;color:#475569}.note-card b{display:block;color:#172033;margin-bottom:3px}
+.band{margin-bottom:12px}table{width:100%;border-collapse:collapse;background:#fff}th,td{border-bottom:1px solid #edf1f5;border-right:1px solid #edf1f5;padding:8px 9px;text-align:left;vertical-align:top;font-size:12px}th{background:#f1f5f9;color:#475569;font-size:11px;letter-spacing:.04em}td.num{text-align:right;font-variant-numeric:tabular-nums}.strong{font-weight:900;color:#0f172a}
+@media(max-width:1120px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.badge-row,.grid{grid-template-columns:1fr}.chart-box{height:260px}}
+@media(max-width:760px){body{padding:12px}header{display:block}.meta{text-align:left;margin-top:8px}.kpis,.notes,.legend,.floor-grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.flow-node:after{display:none}.band{overflow-x:auto}table{min-width:1040px}}
+@media print{body{background:#fff;padding:8mm}.nav{display:none}.panel,.band,.badge,.kpi,.note-card{break-inside:avoid}.chart-box{height:210px}.kpis{grid-template-columns:repeat(3,1fr)}@page{size:A4 portrait;margin:9mm}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div>
+    <h1>ベッド稼働率・入退所状況 2026-07-07 v3.16.0｜7/6正本反映</h1>
+    <div class="note">2026/07/07更新 v3.16.0 / 直近確認値は2026/07/06全棟表示値 / 7/6正本反映 / 実在数基準</div>
+  </div>
+  <div class="meta">2026/07/07更新 v3.16.0 / 直近集計は2026/07/06全棟表示値 / 7/6正本反映 / 実在数基準<br>source: dashboard_2026-07-07_morning_v8_44_0_7月6日相談日誌反映.html</div>
+</header>
+<nav class="nav">
+  <a href="dashboard_2026-07-07_morning_v8_44_0_7月6日相談日誌反映.html">dashboardへ戻る</a>
+  <a href="asami_os_asaban_2026-07-07_v2_1_1_7月6日相談日誌反映_nav追加.html">朝刊を開く</a>
+  <a href="plan_signature_tracker_2026-07-07_v3_21_0_T608_T579反映.html">プラン説明・署名回収トラッカー</a>
+  <a href="入所プロセス管理_進捗リードタイム_可視化版_2026-07-07_v15_17_7月6日相談日誌反映.html">入所プロセス管理</a>
+<a href="ベッド管理表_かわしまホーム_2026-07-06正本_v1_5.html">ベッド管理表</a></nav>
+
+<section class="kpis" id="kpiView"></section>
+
+<section class="badge-row">
+  <div class="badge info">
+    <h2>判断ポイント</h2>
+    <p id="decisionText"></p>
+  </div>
+</section>
+
+<section class="grid">
+  <div class="panel">
+    <h2>ベッド配分ビュー</h2>
+    <div class="panel-body">
+      <div class="allocation" id="allocationBar"></div>
+      <div class="legend" id="allocationLegend"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>本入96名・全体106床 目標 vs 実績</h2>
+    <div class="panel-body" id="targetActualView"></div>
+  </div>
+</section>
+
+<section class="grid">
+  <div class="panel">
+    <h2>稼働率トレンド</h2>
+    <div class="panel-body">
+      <div class="chart-box svg-box" id="trendChart"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>階別空床ビュー</h2>
+    <div class="panel-body"><div class="floor-grid" id="floorCards"></div></div>
+  </div>
+</section>
+
+<section class="grid">
+  <div class="panel">
+    <h2>実在室の内訳</h2>
+    <div class="panel-body">
+      <div class="chart-box svg-box" id="compositionChart"></div>
+      <p class="panel-note">入所をベースに、短期を加算、外泊・入院を控除して実在室を算定。</p>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>入退所フロー</h2>
+    <div class="panel-body"><div class="flow" id="flowView"></div></div>
+  </div>
+</section>
+
+<section class="band"><h2>日別サマリ（6/1から省略なし）</h2><table><thead><tr><th>日付</th><th>範囲</th><th>実在室</th><th>稼働率</th><th>本入</th><th>短期</th><th>外泊</th><th>入院</th><th>出典</th></tr></thead><tbody id="summaryRows"></tbody></table></section>
+<section class="band"><h2>階別・男女別 利用者状況（6/1から省略なし）</h2><table><thead><tr><th rowspan="2">日付</th><th rowspan="2">範囲</th><th rowspan="2">定員</th><th colspan="3">本入</th><th colspan="3">短期</th><th colspan="3">外泊</th><th colspan="3">入院</th><th colspan="3">計（実在室）</th><th rowspan="2">稼働率</th><th rowspan="2">出典</th></tr><tr><th>男</th><th>女</th><th>計</th><th>男</th><th>女</th><th>計</th><th>男</th><th>女</th><th>計</th><th>男</th><th>女</th><th>計</th><th>男</th><th>女</th><th>計</th></tr></thead><tbody id="detailRows"></tbody></table></section>
+<section class="band"><h2>入院・外泊の接続</h2><table><thead><tr><th>期間</th><th>区分</th><th>氏名</th><th>行き先</th><th>階</th><th>接続メモ</th></tr></thead><tbody id="flowRows"></tbody></table></section>
+<section class="band"><h2>入所パイプライン</h2><table><thead><tr><th>段階</th><th>件数</th><th>状態</th><th>次アクション</th><th>接続カード</th></tr></thead><tbody id="pipelineRows"></tbody></table></section>
+<section class="notes" id="notesView"></section>
+</div>
+
+<script>
+const OCCUPANCY_DATA = {
+    "meta":  {
+                 "updated":  "2026/07/07 v3.16.0",
+                 "version":  "v3.16.0",
+                 "basis":  "直近正本は7/6全棟表示値。全棟：入所91／短期11／外泊1／入院4／実在97。2階：入所45／短期7／外泊0／入院2／実在50。3階：入所46／短期4／外泊1／入院2／実在47。7/5実在94および7/3実在95は履歴として保持するが、直近正本には使用しない。",
+                 "source":  "7/6見聞録確認値・相談日誌",
+                 "correction":  "7/6正本値を追加。7/5実在94から7/6実在97へ上昇。主因は山中文男様の外泊帰苑、本間範子様のショート入所、伊藤正則様のショート入所。山中文男様は外泊者氏名欄に残表示がある可能性があるが、相談日誌では帰苑済みのため、人数欄と相談日誌を優先する。"
+             },
+    "capacity":  {
+                     "total":  106,
+                     "honnyu":  96,
+                     "short":  10,
+                     "floors":  {
+                                    "2階":  54,
+                                    "3階":  52
+                                }
+                 },
+    "budget":  {
+                   "total":  102.5,
+                   "honnyu":  93,
+                   "short":  9.5,
+                   "ratePct":  96.7
+               },
+    "monthAvg":  {
+                     "occupied":  96,
+                     "ratePct":  90.6,
+                     "basis":  "直近正本は7/6全棟表示値。全棟：入所91／短期11／外泊1／入院4／実在97。2階：入所45／短期7／外泊0／入院2／実在50。3階：入所46／短期4／外泊1／入院2／実在47。7/5実在94および7/3実在95は履歴として保持するが、直近正本には使用しない。"
+                 },
+    "days":  [
+                 {
+                     "date":  "2026-06-01",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  90
+                               },
+                     "short":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  13
+                               },
+                     "leave":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  1
+                               },
+                     "hospital":  {
+                                      "m":  null,
+                                      "f":  null,
+                                      "total":  4
+                                  },
+                     "occupiedOverride":  98,
+                     "source":  "6/1見聞録画面確認値（全体）",
+                     "quality":  "全体値と階別合算に不一致あり。全体98／階別合算97、入所90／階別合算88、外泊1／階別合算0。外泊者欄に山中文男様 自宅。補正なし。",
+                     "displayGenderTotal":  {
+                                                "male":  29,
+                                                "female":  69
+                                            }
+                 },
+                 {
+                     "date":  "2026-06-01",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  45
+                               },
+                     "short":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  8
+                               },
+                     "leave":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  0
+                               },
+                     "hospital":  {
+                                      "m":  null,
+                                      "f":  null,
+                                      "total":  2
+                                  },
+                     "occupiedOverride":  51,
+                     "source":  "6/1見聞録画面確認値（2階）",
+                     "quality":  "階別参考値。全体値との不一致あり、補正・按分なし。",
+                     "displayGenderTotal":  {
+                                                "male":  13,
+                                                "female":  38
+                                            }
+                 },
+                 {
+                     "date":  "2026-06-01",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  43
+                               },
+                     "short":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  5
+                               },
+                     "leave":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  0
+                               },
+                     "hospital":  {
+                                      "m":  null,
+                                      "f":  null,
+                                      "total":  2
+                                  },
+                     "occupiedOverride":  46,
+                     "source":  "6/1見聞録画面確認値（3階）",
+                     "quality":  "階別参考値。全体値との不一致あり、補正・按分なし。",
+                     "displayGenderTotal":  {
+                                                "male":  15,
+                                                "female":  31
+                                            }
+                 },
+                 {
+                     "date":  "2026-06-02",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  90
+                               },
+                     "short":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  12
+                               },
+                     "leave":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  1
+                               },
+                     "hospital":  {
+                                      "m":  null,
+                                      "f":  null,
+                                      "total":  3
+                                  },
+                     "occupiedOverride":  98,
+                     "source":  "6/2見聞録画面確認値（全体）",
+                     "quality":  "全体値と階別合算に不一致あり。全体98／階別合算96、入所90／階別合算87、外泊1／階別合算0。外泊者欄に山中文男様 自宅。補正なし。",
+                     "displayGenderTotal":  {
+                                                "male":  29,
+                                                "female":  69
+                                            }
+                 },
+                 {
+                     "date":  "2026-06-02",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  45
+                               },
+                     "short":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  7
+                               },
+                     "leave":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  0
+                               },
+                     "hospital":  {
+                                      "m":  null,
+                                      "f":  null,
+                                      "total":  1
+                                  },
+                     "occupiedOverride":  51,
+                     "source":  "6/2見聞録画面確認値（2階）",
+                     "quality":  "階別参考値。全体値との不一致あり、補正・按分なし。",
+                     "displayGenderTotal":  {
+                                                "male":  13,
+                                                "female":  38
+                                            }
+                 },
+                 {
+                     "date":  "2026-06-02",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  42
+                               },
+                     "short":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  5
+                               },
+                     "leave":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  0
+                               },
+                     "hospital":  {
+                                      "m":  null,
+                                      "f":  null,
+                                      "total":  2
+                                  },
+                     "occupiedOverride":  45,
+                     "source":  "6/2見聞録画面確認値（3階）",
+                     "quality":  "階別参考値。全体値との不一致あり、補正・按分なし。",
+                     "displayGenderTotal":  {
+                                                "male":  14,
+                                                "female":  31
+                                            }
+                 },
+                 {
+                     "date":  "2026-06-03",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  90
+                               },
+                     "short":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  12
+                               },
+                     "leave":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  0
+                               },
+                     "hospital":  {
+                                      "m":  null,
+                                      "f":  null,
+                                      "total":  3
+                                  },
+                     "occupiedOverride":  99,
+                     "source":  "6/3見聞録画面確認値（全体）",
+                     "quality":  "全体値と階別合算に不一致あり。全体99／階別合算96、入所90／階別合算87、男性29／階別合算26。外泊者欄に山中文男様 自宅表示あり、人数欄は外泊0。補正なし。",
+                     "displayGenderTotal":  {
+                                                "male":  29,
+                                                "female":  70
+                                            }
+                 },
+                 {
+                     "date":  "2026-06-03",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  45
+                               },
+                     "short":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  7
+                               },
+                     "leave":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  0
+                               },
+                     "hospital":  {
+                                      "m":  null,
+                                      "f":  null,
+                                      "total":  1
+                                  },
+                     "occupiedOverride":  51,
+                     "source":  "6/3見聞録画面確認値（2階）",
+                     "quality":  "階別参考値。全体値との不一致あり、補正・按分なし。",
+                     "displayGenderTotal":  {
+                                                "male":  13,
+                                                "female":  38
+                                            }
+                 },
+                 {
+                     "date":  "2026-06-03",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  42
+                               },
+                     "short":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  5
+                               },
+                     "leave":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  0
+                               },
+                     "hospital":  {
+                                      "m":  null,
+                                      "f":  null,
+                                      "total":  2
+                                  },
+                     "occupiedOverride":  45,
+                     "source":  "6/3見聞録画面確認値（3階）",
+                     "quality":  "階別参考値。全体値との不一致あり、補正・按分なし。",
+                     "displayGenderTotal":  {
+                                                "male":  13,
+                                                "female":  32
+                                            }
+                 },
+                 {
+                     "date":  "2026-06-04",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  65
+                               },
+                     "short":  {
+                                   "m":  5,
+                                   "f":  8
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  4
+                                  },
+                     "source":  "6/4ベッド状況"
+                 },
+                 {
+                     "date":  "2026-06-04",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  11,
+                                   "f":  35
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  5
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  3
+                                  },
+                     "source":  "6/4ベッド状況"
+                 },
+                 {
+                     "date":  "2026-06-04",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  30
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "source":  "6/4ベッド状況"
+                 },
+                 {
+                     "date":  "2026-06-05",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  65
+                               },
+                     "short":  {
+                                   "m":  5,
+                                   "f":  8
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  3
+                                  },
+                     "source":  "6/5実績"
+                 },
+                 {
+                     "date":  "2026-06-05",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  11,
+                                   "f":  35
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  2
+                                  },
+                     "source":  "6/5実績"
+                 },
+                 {
+                     "date":  "2026-06-05",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  30
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "source":  "6/5実績"
+                 },
+                 {
+                     "date":  "2026-06-06",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  65
+                               },
+                     "short":  {
+                                   "m":  5,
+                                   "f":  9
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  3
+                                  },
+                     "source":  "6/6実績"
+                 },
+                 {
+                     "date":  "2026-06-06",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  11,
+                                   "f":  35
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  5
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  2
+                                  },
+                     "source":  "6/6実績"
+                 },
+                 {
+                     "date":  "2026-06-06",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  30
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "source":  "6/6実績"
+                 },
+                 {
+                     "date":  "2026-06-07",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  64
+                               },
+                     "short":  {
+                                   "m":  5,
+                                   "f":  9
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  2
+                                  },
+                     "source":  "6/7実績・死亡退所反映"
+                 },
+                 {
+                     "date":  "2026-06-07",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  11,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  5
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "source":  "6/7実績・死亡退所反映"
+                 },
+                 {
+                     "date":  "2026-06-07",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  30
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "source":  "6/7実績"
+                 },
+                 {
+                     "date":  "2026-06-08",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  64
+                               },
+                     "short":  {
+                                   "m":  5,
+                                   "f":  9
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  2
+                                  },
+                     "source":  "6/8実績・死亡退所反映"
+                 },
+                 {
+                     "date":  "2026-06-08",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  11,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  5
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "source":  "6/8実績"
+                 },
+                 {
+                     "date":  "2026-06-08",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  30
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "source":  "6/8実績・階別内訳訂正"
+                 },
+                 {
+                     "date":  "2026-06-09",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  64
+                               },
+                     "short":  {
+                                   "m":  5,
+                                   "f":  9
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  2
+                                  },
+                     "source":  "06/09実績"
+                 },
+                 {
+                     "date":  "2026-06-09",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  11,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  5
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "source":  "06/09実績"
+                 },
+                 {
+                     "date":  "2026-06-09",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  30
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "source":  "6/9実績・階別内訳訂正"
+                 },
+                 {
+                     "date":  "2026-06-10",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  64
+                               },
+                     "short":  {
+                                   "m":  5,
+                                   "f":  9
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  2
+                                  },
+                     "source":  "06/10実績"
+                 },
+                 {
+                     "date":  "2026-06-10",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  11,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  5
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "source":  "06/10実績"
+                 },
+                 {
+                     "date":  "2026-06-10",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  30
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "source":  "06/10実績"
+                 },
+                 {
+                     "date":  "2026-06-11",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  64
+                               },
+                     "short":  {
+                                   "m":  5,
+                                   "f":  8
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "source":  "06/11実績"
+                 },
+                 {
+                     "date":  "2026-06-11",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  11,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  5
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  0
+                                  },
+                     "source":  "06/11実績"
+                 },
+                 {
+                     "date":  "2026-06-11",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  30
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "source":  "06/11実績"
+                 },
+                 {
+                     "date":  "2026-06-12",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  64
+                               },
+                     "short":  {
+                                   "m":  5,
+                                   "f":  7
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "source":  "06/12実績",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026-06-12",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  11,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  5
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  0
+                                  },
+                     "source":  "06/12実績",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026-06-12",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  30
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  2
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "source":  "06/12実績",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026-06-13",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  29,
+                                   "f":  60
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  9
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  0
+                                  },
+                     "occupiedOverride":  100,
+                     "source":  "6/13ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026-06-13",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  31
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  5
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  0
+                                  },
+                     "occupiedOverride":  51,
+                     "source":  "6/13ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026-06-13",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  15,
+                                   "f":  29
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  0
+                                  },
+                     "occupiedOverride":  49,
+                     "source":  "6/13ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026-06-14",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  63
+                               },
+                     "short":  {
+                                   "m":  6,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  1
+                                  },
+                     "occupied":  {
+                                      "m":  30,
+                                      "f":  66
+                                  },
+                     "source":  "6/14実績"
+                 },
+                 {
+                     "date":  "2026-06-14",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  12,
+                                   "f":  33
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  0
+                                  },
+                     "occupied":  {
+                                      "m":  14,
+                                      "f":  36
+                                  },
+                     "source":  "6/14実績"
+                 },
+                 {
+                     "date":  "2026-06-14",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  13,
+                                   "f":  30
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  1
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "occupied":  {
+                                      "m":  16,
+                                      "f":  30
+                                  },
+                     "source":  "6/14実績"
+                 },
+                 {
+                     "date":  "2026/06/15",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  63
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  7
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  96,
+                     "source":  "6/15ベッド状況"
+                 },
+                 {
+                     "date":  "2026/06/15",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  20,
+                                   "f":  25
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  0
+                                  },
+                     "occupiedOverride":  51,
+                     "source":  "6/15ベッド状況"
+                 },
+                 {
+                     "date":  "2026/06/15",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  5,
+                                   "f":  38
+                               },
+                     "short":  {
+                                   "m":  1,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  45,
+                     "source":  "6/15ベッド状況"
+                 },
+                 {
+                     "date":  "2026/06/16",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  31,
+                                   "f":  57
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  7
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  3
+                                  },
+                     "occupiedOverride":  95,
+                     "source":  "6/16ベッド状況"
+                 },
+                 {
+                     "date":  "2026/06/16",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  19,
+                                   "f":  26
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  0
+                                  },
+                     "occupiedOverride":  51,
+                     "source":  "6/16ベッド状況"
+                 },
+                 {
+                     "date":  "2026/06/16",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  12,
+                                   "f":  31
+                               },
+                     "short":  {
+                                   "m":  1,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  3
+                                  },
+                     "occupiedOverride":  44,
+                     "source":  "6/16ベッド状況"
+                 },
+                 {
+                     "date":  "2026/06/17",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  63
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  7
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  2,
+                                      "f":  3
+                                  },
+                     "occupiedOverride":  94,
+                     "source":  "6/17ベッド状況"
+                 },
+                 {
+                     "date":  "2026/06/17",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  20,
+                                   "f":  25
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  1
+                                  },
+                     "occupiedOverride":  50,
+                     "source":  "6/17ベッド状況"
+                 },
+                 {
+                     "date":  "2026/06/17",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  5,
+                                   "f":  38
+                               },
+                     "short":  {
+                                   "m":  1,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  44,
+                     "source":  "6/17ベッド状況"
+                 },
+                 {
+                     "date":  "2026/06/18",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  63
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  7
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  2,
+                                      "f":  3
+                                  },
+                     "occupiedOverride":  94,
+                     "source":  "6/18ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026/06/18",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  11,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  1
+                                  },
+                     "occupiedOverride":  50,
+                     "source":  "6/18ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026/06/18",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  29
+                               },
+                     "short":  {
+                                   "m":  1,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  44,
+                     "source":  "6/18ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026/06/19",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  63
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  7
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  2,
+                                      "f":  4
+                                  },
+                     "occupiedOverride":  92,
+                     "source":  "6/19ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026/06/19",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  11,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  1
+                                  },
+                     "occupiedOverride":  49,
+                     "source":  "6/19ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026/06/19",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  29
+                               },
+                     "short":  {
+                                   "m":  0,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  3
+                                  },
+                     "occupiedOverride":  42,
+                     "source":  "6/19ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026/06/20",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  24,
+                                   "f":  63
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  7
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  2,
+                                      "f":  4
+                                  },
+                     "occupiedOverride":  92,
+                     "source":  "6/20ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026/06/20",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  10,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  1
+                                  },
+                     "occupiedOverride":  49,
+                     "source":  "6/20ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026/06/20",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  29
+                               },
+                     "short":  {
+                                   "m":  0,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  3
+                                  },
+                     "occupiedOverride":  42,
+                     "source":  "6/20ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026/06/21",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  24,
+                                   "f":  63
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  7
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  2,
+                                      "f":  4
+                                  },
+                     "occupiedOverride":  92,
+                     "source":  "6/21ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026/06/21",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  10,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  1
+                                  },
+                     "occupiedOverride":  49,
+                     "source":  "6/21ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026/06/21",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  29
+                               },
+                     "short":  {
+                                   "m":  1,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  3
+                                  },
+                     "occupiedOverride":  43,
+                     "source":  "6/21ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026/06/22",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  24,
+                                   "f":  63
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  7
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  2,
+                                      "f":  4
+                                  },
+                     "occupiedOverride":  92,
+                     "source":  "6/22ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026/06/22",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  10,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  1
+                                  },
+                     "occupiedOverride":  48,
+                     "source":  "6/22ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026/06/22",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  29
+                               },
+                     "short":  {
+                                   "m":  1,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  3
+                                  },
+                     "occupiedOverride":  44,
+                     "source":  "6/22ベッド状況",
+                     "quality":  "確定"
+                 },
+                 {
+                     "date":  "2026/06/23",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  24,
+                                   "f":  63
+                               },
+                     "short":  {
+                                   "m":  5,
+                                   "f":  6
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  2,
+                                      "f":  3
+                                  },
+                     "occupiedOverride":  92,
+                     "source":  "6/23ベッド状況",
+                     "quality":  "過去履歴・階別短期差分再確認待ち"
+                 },
+                 {
+                     "date":  "2026/06/23",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  10,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  1
+                                  },
+                     "occupiedOverride":  49,
+                     "source":  "6/23ベッド状況",
+                     "quality":  "過去履歴・階別短期差分再確認待ち"
+                 },
+                 {
+                     "date":  "2026/06/23",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  29
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  44,
+                     "source":  "6/23ベッド状況",
+                     "quality":  "過去履歴・階別短期差分再確認待ち"
+                 },
+                 {
+                     "date":  "2026/06/24",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  24,
+                                   "f":  63
+                               },
+                     "short":  {
+                                   "m":  5,
+                                   "f":  7
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  2,
+                                      "f":  3
+                                  },
+                     "occupiedOverride":  93,
+                     "source":  "6/24ベッド状況",
+                     "quality":  "確定・短期12名で全体階別整合"
+                 },
+                 {
+                     "date":  "2026/06/24",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  10,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  1
+                                  },
+                     "occupiedOverride":  49,
+                     "source":  "6/24ベッド状況",
+                     "quality":  "確定・短期12名で全体階別整合"
+                 },
+                 {
+                     "date":  "2026/06/24",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  29
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  44,
+                     "source":  "6/24ベッド状況",
+                     "quality":  "確定・短期12名で全体階別整合"
+                 },
+                 {
+                     "date":  "2026/06/25",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  24,
+                                   "f":  63
+                               },
+                     "short":  {
+                                   "m":  6,
+                                   "f":  8
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  2,
+                                      "f":  3
+                                  },
+                     "occupiedOverride":  95,
+                     "source":  "6/25ベッド状況",
+                     "quality":  "確定・履歴保持"
+                 },
+                 {
+                     "date":  "2026/06/25",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  10,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  5
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  1
+                                  },
+                     "occupiedOverride":  51,
+                     "source":  "6/25ベッド状況",
+                     "quality":  "確定・履歴保持"
+                 },
+                 {
+                     "date":  "2026/06/25",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  29
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  44,
+                     "source":  "6/25ベッド状況",
+                     "quality":  "確定・履歴保持"
+                 },
+                 {
+                     "date":  "2026/06/26",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  24,
+                                   "f":  63
+                               },
+                     "short":  {
+                                   "m":  6,
+                                   "f":  8
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  2,
+                                      "f":  3
+                                  },
+                     "occupiedOverride":  95,
+                     "source":  "6/26ベッド状況",
+                     "quality":  "確定・履歴保持"
+                 },
+                 {
+                     "date":  "2026/06/26",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  10,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  5
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  1
+                                  },
+                     "occupiedOverride":  51,
+                     "source":  "6/26ベッド状況",
+                     "quality":  "確定・履歴保持"
+                 },
+                 {
+                     "date":  "2026/06/26",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  29
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  44,
+                     "source":  "6/26ベッド状況",
+                     "quality":  "確定・履歴保持"
+                 },
+                 {
+                     "date":  "2026/06/27",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  24,
+                                   "f":  63
+                               },
+                     "short":  {
+                                   "m":  6,
+                                   "f":  8
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  2,
+                                      "f":  3
+                                  },
+                     "occupiedOverride":  94,
+                     "source":  "6/27ベッド状況",
+                     "quality":  "確定・履歴保持"
+                 },
+                 {
+                     "date":  "2026/06/27",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  10,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  5
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  1
+                                  },
+                     "occupiedOverride":  51,
+                     "source":  "6/27ベッド状況",
+                     "quality":  "確定・履歴保持"
+                 },
+                 {
+                     "date":  "2026/06/27",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  29
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  43,
+                     "source":  "6/27ベッド状況",
+                     "quality":  "確定・履歴保持"
+                 },
+                 {
+                     "date":  "2026/06/28",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  24,
+                                   "f":  63
+                               },
+                     "short":  {
+                                   "m":  6,
+                                   "f":  7
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  2,
+                                      "f":  4
+                                  },
+                     "occupiedOverride":  92,
+                     "source":  "6/28ベッド状況",
+                     "quality":  "確定・直近正本"
+                 },
+                 {
+                     "date":  "2026/06/28",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  10,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  5
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  50,
+                     "source":  "6/28ベッド状況",
+                     "quality":  "確定・直近正本"
+                 },
+                 {
+                     "date":  "2026/06/28",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  29
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  2
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  42,
+                     "source":  "6/28ベッド状況",
+                     "quality":  "確定・直近正本"
+                 },
+                 {
+                     "date":  "2026/06/29",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  24,
+                                   "f":  63
+                               },
+                     "short":  {
+                                   "m":  5,
+                                   "f":  9
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  2,
+                                      "f":  4
+                                  },
+                     "occupiedOverride":  93,
+                     "source":  "6/29見聞録画像確認",
+                     "quality":  "正本候補・階別内訳取得済み。計欄優先（単純式94との差異は注記保持）"
+                 },
+                 {
+                     "date":  "2026/06/29",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  9,
+                                   "f":  34
+                               },
+                     "short":  {
+                                   "m":  3,
+                                   "f":  6
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  49,
+                     "source":  "6/29見聞録画像確認",
+                     "quality":  "正本候補・階別内訳取得済み。計欄優先"
+                 },
+                 {
+                     "date":  "2026/06/29",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  14,
+                                   "f":  29
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  44,
+                     "source":  "6/29見聞録画像確認",
+                     "quality":  "正本候補・階別内訳取得済み"
+                 },
+                 {
+                     "date":  "2026/06/30",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  24,
+                                   "f":  62
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  7
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  4
+                                  },
+                     "occupiedOverride":  90,
+                     "source":  "6/30見聞録画像確認",
+                     "quality":  "正本候補・階別内訳取得済み。以前共有値ではなく画像確認値を採用"
+                 },
+                 {
+                     "date":  "2026/06/30",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  9,
+                                   "f":  33
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  46,
+                     "source":  "6/30見聞録画像確認",
+                     "quality":  "正本候補・階別内訳取得済み"
+                 },
+                 {
+                     "date":  "2026/06/30",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  15,
+                                   "f":  29
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  1,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  44,
+                     "source":  "6/30見聞録画像確認",
+                     "quality":  "正本候補・階別内訳取得済み"
+                 },
+                 {
+                     "date":  "2026/07/01",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  65
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  6
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  3
+                                  },
+                     "occupiedOverride":  95,
+                     "source":  "7/1見聞録画像確認（7/2朝確認）",
+                     "quality":  "直近正本・階別内訳取得済み。本入所切替4名反映済み候補"
+                 },
+                 {
+                     "date":  "2026/07/01",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  10,
+                                   "f":  35
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  48,
+                     "source":  "7/1見聞録画像確認（7/2朝確認）",
+                     "quality":  "直近正本・階別内訳取得済み"
+                 },
+                 {
+                     "date":  "2026/07/01",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  15,
+                                   "f":  30
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "occupiedOverride":  47,
+                     "source":  "7/1見聞録画像確認（7/2朝確認）",
+                     "quality":  "直近正本・階別内訳取得済み"
+                 },
+                 {
+                     "date":  "2026/07/02",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  65
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  6
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  3
+                                  },
+                     "occupiedOverride":  95,
+                     "source":  "7/3全棟表示値（相談日誌・見聞録）",
+                     "quality":  "直近正本・階別内訳取得済み。7/4予定は先取りしない"
+                 },
+                 {
+                     "date":  "2026/07/02",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  10,
+                                   "f":  35
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  48,
+                     "source":  "7/3全棟表示値（相談日誌・見聞録）",
+                     "quality":  "2階入院者：佐藤禮子様（保土ヶ谷中央病院）、奈良美奈子様（市民病院）"
+                 },
+                 {
+                     "date":  "2026/07/02",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  15,
+                                   "f":  30
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "occupiedOverride":  47,
+                     "source":  "7/3全棟表示値（相談日誌・見聞録）",
+                     "quality":  "3階入院者：宇積叫様（東戸塚記念病院）。3階外泊者：齊川マサエ様、村上博良様"
+                 },
+                 {
+                     "date":  "2026/07/03",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  65
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  6
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  3
+                                  },
+                     "occupiedOverride":  95,
+                     "source":  "7/3見聞録画面確認値（全棟正本）",
+                     "quality":  "全棟正本。階別合算96ではなく全棟表示値95を最新集計に使用。齊川マサエ様7/4本入所切替は含めない。",
+                     "displayGenderTotal":  {
+                                                "male":  28,
+                                                "female":  67
+                                            }
+                 },
+                 {
+                     "date":  "2026/07/03",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  10,
+                                   "f":  35
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  4
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  2
+                                  },
+                     "occupiedOverride":  49,
+                     "source":  "7/3見聞録画面確認値（2階）",
+                     "quality":  "階別参考値。女性LS転ベッド反映差の可能性／階別合算不一致。補正なし。",
+                     "displayGenderTotal":  {
+                                                "male":  12,
+                                                "female":  37
+                                            }
+                 },
+                 {
+                     "date":  "2026/07/03",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  15,
+                                   "f":  30
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  3
+                               },
+                     "leave":  {
+                                   "m":  1,
+                                   "f":  1
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  1
+                                  },
+                     "occupiedOverride":  47,
+                     "source":  "7/3見聞録画面確認値（3階）",
+                     "quality":  "階別参考値。短期女性1名分が階別表示上のみ二重計上された可能性。補正なし。",
+                     "displayGenderTotal":  {
+                                                "male":  16,
+                                                "female":  31
+                                            }
+                 },
+                 {
+                     "date":  "2026/07/04",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  66,
+                                   "total":  91
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  5,
+                                   "total":  9
+                               },
+                     "leave":  {
+                                   "m":  2,
+                                   "f":  0,
+                                   "total":  2
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  4,
+                                      "total":  4
+                                  },
+                     "occupiedOverride":  94,
+                     "displayGenderTotal":  {
+                                                "male":  27,
+                                                "female":  67
+                                            },
+                     "source":  "07/04見聞録確認値（全棟正本）",
+                     "quality":  "齊川マサエ様は7/4退院・本入所切替済みとして本入＋1／短期−1の区分変更。亘理浜子様の7/4再入院により実在95→94。区分変更と実在減を混同しない。"
+                 },
+                 {
+                     "date":  "2026/07/04",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  10,
+                                   "f":  35,
+                                   "total":  45
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  4,
+                                   "total":  6
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0,
+                                   "total":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  2,
+                                      "total":  2
+                                  },
+                     "occupiedOverride":  49,
+                     "displayGenderTotal":  {
+                                                "male":  12,
+                                                "female":  37
+                                            },
+                     "source":  "07/04見聞録確認値（2階）",
+                     "quality":  "齊川マサエ様は7/4退院・本入所切替済みとして本入＋1／短期−1の区分変更。亘理浜子様の7/4再入院により実在95→94。区分変更と実在減を混同しない。"
+                 },
+                 {
+                     "date":  "2026/07/04",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  15,
+                                   "f":  31,
+                                   "total":  46
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  1,
+                                   "total":  3
+                               },
+                     "leave":  {
+                                   "m":  2,
+                                   "f":  0,
+                                   "total":  2
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  2,
+                                      "total":  2
+                                  },
+                     "occupiedOverride":  45,
+                     "displayGenderTotal":  {
+                                                "male":  15,
+                                                "female":  30
+                                            },
+                     "source":  "07/04見聞録確認値（3階）",
+                     "quality":  "齊川マサエ様は7/4退院・本入所切替済みとして本入＋1／短期−1の区分変更。亘理浜子様の7/4再入院により実在95→94。区分変更と実在減を混同しない。"
+                 },
+                 {
+                     "date":  "2026/07/05",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  25,
+                                   "f":  66,
+                                   "total":  91
+                               },
+                     "short":  {
+                                   "m":  4,
+                                   "f":  5,
+                                   "total":  9
+                               },
+                     "leave":  {
+                                   "m":  2,
+                                   "f":  0,
+                                   "total":  2
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  4,
+                                      "total":  4
+                                  },
+                     "occupiedOverride":  94,
+                     "displayGenderTotal":  {
+                                                "male":  27,
+                                                "female":  67
+                                            },
+                     "source":  "07/05見聞録確認値（全棟正本）",
+                     "quality":  "齊川マサエ様は7/4退院・本入所切替済みとして本入＋1／短期−1の区分変更。亘理浜子様の7/4再入院により実在95→94。区分変更と実在減を混同しない。"
+                 },
+                 {
+                     "date":  "2026/07/05",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  10,
+                                   "f":  35,
+                                   "total":  45
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  4,
+                                   "total":  6
+                               },
+                     "leave":  {
+                                   "m":  0,
+                                   "f":  0,
+                                   "total":  0
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  2,
+                                      "total":  2
+                                  },
+                     "occupiedOverride":  49,
+                     "displayGenderTotal":  {
+                                                "male":  12,
+                                                "female":  37
+                                            },
+                     "source":  "07/05見聞録確認値（2階）",
+                     "quality":  "齊川マサエ様は7/4退院・本入所切替済みとして本入＋1／短期−1の区分変更。亘理浜子様の7/4再入院により実在95→94。区分変更と実在減を混同しない。"
+                 },
+                 {
+                     "date":  "2026/07/05",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  15,
+                                   "f":  31,
+                                   "total":  46
+                               },
+                     "short":  {
+                                   "m":  2,
+                                   "f":  1,
+                                   "total":  3
+                               },
+                     "leave":  {
+                                   "m":  2,
+                                   "f":  0,
+                                   "total":  2
+                               },
+                     "hospital":  {
+                                      "m":  0,
+                                      "f":  2,
+                                      "total":  2
+                                  },
+                     "occupiedOverride":  45,
+                     "displayGenderTotal":  {
+                                                "male":  15,
+                                                "female":  30
+                                            },
+                     "source":  "07/05見聞録確認値（3階）",
+                     "quality":  "齊川マサエ様は7/4退院・本入所切替済みとして本入＋1／短期−1の区分変更。亘理浜子様の7/4再入院により実在95→94。区分変更と実在減を混同しない。"
+                 },
+                 {
+                     "date":  "2026-07-06",
+                     "scope":  "全体",
+                     "capacity":  106,
+                     "admit":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  91
+                               },
+                     "short":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  11
+                               },
+                     "leave":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  1
+                               },
+                     "hospital":  {
+                                      "m":  null,
+                                      "f":  null,
+                                      "total":  4
+                                  },
+                     "occupiedOverride":  97,
+                     "source":  "7/6見聞録確認値・相談日誌",
+                     "quality":  "外泊者氏名欄に山中文男様の残表示があるが、相談日誌では帰苑済み。人数欄と相談日誌の帰苑情報を優先し、外泊1名として扱う。7/5実在94から7/6実在97へ上昇。主因は山中文男様の外泊帰苑、本間範子様のショート入所、伊藤正則様のショート入所。"
+                 },
+                 {
+                     "date":  "2026-07-06",
+                     "scope":  "2階",
+                     "capacity":  54,
+                     "admit":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  45
+                               },
+                     "short":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  7
+                               },
+                     "leave":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  0
+                               },
+                     "hospital":  {
+                                      "m":  null,
+                                      "f":  null,
+                                      "total":  2
+                                  },
+                     "occupiedOverride":  50,
+                     "source":  "7/6見聞録確認値",
+                     "quality":  "階別参考値。7/6正本として採用。"
+                 },
+                 {
+                     "date":  "2026-07-06",
+                     "scope":  "3階",
+                     "capacity":  52,
+                     "admit":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  46
+                               },
+                     "short":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  4
+                               },
+                     "leave":  {
+                                   "m":  null,
+                                   "f":  null,
+                                   "total":  1
+                               },
+                     "hospital":  {
+                                      "m":  null,
+                                      "f":  null,
+                                      "total":  2
+                                  },
+                     "occupiedOverride":  47,
+                     "source":  "7/6見聞録確認値",
+                     "quality":  "階別参考値。7/6正本として採用。"
+                 }
+             ],
+    "flow":  [
+                 {
+                     "date":  "6/5",
+                     "type":  "退院受入",
+                     "name":  "宮尾 雅子様",
+                     "dest":  "東戸塚記念病院",
+                     "floor":  "3階",
+                     "memo":  "6/5帰苑済み。6/7入院者には含めない。"
+                 },
+                 {
+                     "date":  "6/6",
+                     "type":  "外泊",
+                     "name":  "山中 文男様",
+                     "dest":  "自宅",
+                     "floor":  "3階",
+                     "memo":  "3階外泊1名として反映。氏名表記は山中文男様へ統一済み。"
+                 },
+                 {
+                     "date":  "6/7",
+                     "type":  "外泊",
+                     "name":  "山中 文男様",
+                     "dest":  "自宅",
+                     "floor":  "3階",
+                     "memo":  "外泊継続。氏名表記は山中文男様へ統一済み。"
+                 },
+                 {
+                     "date":  "6/11時点",
+                     "type":  "外泊",
+                     "name":  "服部 裕子様",
+                     "dest":  "自宅",
+                     "floor":  "2階",
+                     "memo":  "2階。自宅外泊中。"
+                 },
+                 {
+                     "date":  "6/11",
+                     "type":  "退院",
+                     "name":  "稲葉 育代様",
+                     "dest":  "東戸塚記念病院より帰苑",
+                     "floor":  "2階",
+                     "memo":  "ホーム送迎。帰苑後抗原検査陰性。6/12版では入院者一覧から除外。"
+                 },
+                 {
+                     "date":  "6/11時点",
+                     "type":  "入院",
+                     "name":  "諸田 さと枝様",
+                     "dest":  "市民HP",
+                     "floor":  "3階",
+                     "memo":  "6/11時点の入院者1名。"
+                 },
+                 {
+                     "date":  "2026-06-07",
+                     "type":  "死亡退所",
+                     "name":  "光岡 米子様",
+                     "dest":  "横浜市民病院",
+                     "floor":  "2階",
+                     "memo":  "誤嚥性肺炎にて永眠。死亡時刻は既報23:40、相談日誌23:46の差異あり。正本確認後に正式記録。6/7付死亡退所。入院者一覧から除外。"
+                 },
+                 {
+                     "date":  "6/9",
+                     "type":  "外泊",
+                     "name":  "山中 文男様",
+                     "dest":  "自宅",
+                     "floor":  "3階",
+                     "memo":  "6/9外泊中。6/9実績は外泊2名・実在99名として履歴保持。"
+                 },
+                 {
+                     "date":  "6/10",
+                     "type":  "帰苑",
+                     "name":  "山中 文男様",
+                     "dest":  "自宅から帰苑",
+                     "floor":  "3階",
+                     "memo":  "外泊より帰苑。帰苑時抗原検査陰性。外泊1名・実在100名へ改善。"
+                 },
+                 {
+                     "date":  "6/12時点",
+                     "type":  "外泊",
+                     "name":  "服部 裕子様",
+                     "dest":  "自宅",
+                     "floor":  "2階",
+                     "memo":  "6/12時点の外泊者1名。2階、自宅外泊中。"
+                 },
+                 {
+                     "date":  "6/12時点",
+                     "type":  "入院",
+                     "name":  "諸田 さと枝様",
+                     "dest":  "市民病院",
+                     "floor":  "3階",
+                     "memo":  "6/12時点の入院者1名。6/13付退所処理対象となる前日の入院履歴。"
+                 },
+                 {
+                     "date":  "2026/06/13",
+                     "type":  "退所・転院接続",
+                     "name":  "諸田 さと枝様",
+                     "dest":  "横浜市民病院 → 三ツ境病院",
+                     "floor":  "3階",
+                     "memo":  "6/13付退所処理対象。6/13当日までは在籍カウント。6/20長男様が退所手続き・荷物引き取り、6/23三ツ境病院へ転院予定。"
+                 },
+                 {
+                     "date":  "2026/06/14",
+                     "type":  "帰苑",
+                     "name":  "服部 裕子様",
+                     "dest":  "自宅外泊より帰苑",
+                     "floor":  "2階",
+                     "memo":  "6/14帰苑済み・抗原陰性。外泊者カウント0名。"
+                 },
+                 {
+                     "date":  "2026/06/14",
+                     "type":  "入院",
+                     "name":  "田邉 篤様",
+                     "dest":  "東戸塚記念病院",
+                     "floor":  "2階",
+                     "memo":  "左大腿骨転子部骨折。6/19手術予定。"
+                 },
+                 {
+                     "date":  "2026/06/14",
+                     "type":  "入院",
+                     "name":  "佐久間 順子様",
+                     "dest":  "横浜市民病院4B",
+                     "floor":  "3階",
+                     "memo":  "胃腸炎・脱水。1週間程度の点滴加療予定。"
+                 },
+                 {
+                     "date":  "2026/06/15〜",
+                     "type":  "入院",
+                     "name":  "亘理浜子様",
+                     "dest":  "東戸塚記念病院",
+                     "floor":  "3階",
+                     "memo":  "尿路感染症入院。6/16褥瘡他科コンサルト予定。"
+                 },
+                 {
+                     "date":  "2026/06/17〜",
+                     "type":  "入院",
+                     "name":  "田邉 篤様",
+                     "dest":  "東戸塚記念病院",
+                     "floor":  "2階",
+                     "memo":  "6/17時点の入院者5名に含める。"
+                 },
+                 {
+                     "date":  "2026/06/17〜",
+                     "type":  "入院",
+                     "name":  "佐久間 順子様",
+                     "dest":  "横浜市民病院4B",
+                     "floor":  "2階",
+                     "memo":  "6/17時点の入院者5名に含める。"
+                 },
+                 {
+                     "date":  "2026/06/17〜",
+                     "type":  "入院",
+                     "name":  "亘理 浜子様",
+                     "dest":  "東戸塚記念病院",
+                     "floor":  "3階",
+                     "memo":  "尿路感染症・尿路結石、腎盂拡張疑い。入院継続。"
+                 },
+                 {
+                     "date":  "2026/06/17〜",
+                     "type":  "入院",
+                     "name":  "近藤 良雄様",
+                     "dest":  "東戸塚記念病院",
+                     "floor":  "3階",
+                     "memo":  "肺炎＋心不全で入院管理。"
+                 },
+                 {
+                     "date":  "2026/06/17〜",
+                     "type":  "入院",
+                     "name":  "佐藤 禮子様",
+                     "dest":  "保土ヶ谷中央病院",
+                     "floor":  "3階",
+                     "memo":  "細菌感染による検査入院。T-532へ接続。"
+                 },
+                 {
+                     "date":  "2026/06/17",
+                     "type":  "死亡退所",
+                     "name":  "諸田 さと枝様",
+                     "dest":  "横浜市民病院",
+                     "floor":  "3階",
+                     "memo":  "2026/06/17 00:04永眠。死亡退所処理・荷物対応はT-529へ接続。"
+                 },
+                 {
+                     "date":  "2026/06/16",
+                     "type":  "入院",
+                     "name":  "近藤 良雄様",
+                     "dest":  "東戸塚記念病院402号室",
+                     "floor":  "3階",
+                     "memo":  "肺炎＋心不全で入院。6/16時点の入院者4名は田邉篤様、佐久間順子様、亘理浜子様、近藤良雄様。入院4名・実在95名への中間履歴。"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "実在室",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "94名"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "入所",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "88名"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "短期",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "11名"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "外泊",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "0名"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "入院",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "5名"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "本入96床まで不足",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "8名"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "予算93名まで不足",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "5名"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "ショート10床に対して",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "+1名"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "全体106床まで不足",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "12床"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "菊地原勇様",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "6/19 育生会横浜病院へ転院実行予定"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "星静子様",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "6/19 緊急ショート受入予定"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "諸田さと枝様",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "死亡退所処理・ベッド反映残確認"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "菊地原孝子様",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "6/24 ロングショート受入予定"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "村上博良様",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "7/3見聞録では3階外泊者欄に表示。医療フォロー上は保土ヶ谷中央病院入院案件だが、人数集計上はショート利用者入院のため外泊扱い。入院者数には人数集計上は含めず、医療Aとして継続管理する。"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "後藤明美様",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "育生会転院希望確定、日程未定"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "近藤良雄様",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "療養型移行可能性あり、日程未定"
+                 },
+                 {
+                     "date":  "6/19 impact plan",
+                     "type":  "impact plan",
+                     "name":  "佐藤禮子様",
+                     "dest":  "dashboard",
+                     "floor":  "planned",
+                     "memo":  "入院継続"
+                 },
+                 {
+                     "date":  "2026/06/18 hospital list",
+                     "type":  "入院者リスト",
+                     "name":  "田邉篤様",
+                     "dest":  "東戸塚HP",
+                     "floor":  "",
+                     "memo":  "6/18時点の入院者として保持"
+                 },
+                 {
+                     "date":  "2026/06/18 hospital list",
+                     "type":  "入院者リスト",
+                     "name":  "佐久間順子様",
+                     "dest":  "市民HP",
+                     "floor":  "",
+                     "memo":  "6/18時点の入院者として保持"
+                 },
+                 {
+                     "date":  "2026/06/18 hospital list",
+                     "type":  "入院者リスト",
+                     "name":  "亘理浜子様",
+                     "dest":  "東戸塚HP",
+                     "floor":  "",
+                     "memo":  "6/18時点の入院者として保持"
+                 },
+                 {
+                     "date":  "2026/06/18 hospital list",
+                     "type":  "入院者リスト",
+                     "name":  "近藤良雄様",
+                     "dest":  "東戸塚HP",
+                     "floor":  "",
+                     "memo":  "6/18時点の入院者として保持"
+                 },
+                 {
+                     "date":  "2026/06/18 hospital list",
+                     "type":  "入院者リスト",
+                     "name":  "佐藤禮子様",
+                     "dest":  "保土ヶ谷中央HP",
+                     "floor":  "",
+                     "memo":  "6/18時点の入院者として保持"
+                 },
+                 {
+                     "date":  "6/24予定",
+                     "type":  "転院予定",
+                     "name":  "小澤嗣雄様",
+                     "dest":  "育生会横浜病院",
+                     "floor":  "",
+                     "memo":  "転院予定であり転院完了ではない。"
+                 },
+                 {
+                     "date":  "6/29予定",
+                     "type":  "転院予定",
+                     "name":  "後藤明美様",
+                     "dest":  "育生会横浜病院",
+                     "floor":  "",
+                     "memo":  "転院確定だが転院完了ではない。6/24実績集計へ入れない。"
+                 },
+                 {
+                     "date":  "2026/06/24実績",
+                     "type":  "医療フォロー上の入院管理",
+                     "name":  "齊川マサエ様",
+                     "dest":  "上白根病院",
+                     "floor":  "",
+                     "memo":  "7/3時点では3階外泊者欄「上白根病」として確認。7/4退院・本入所切替済みだが、帰苑・本入所切替実績7/5正本では処理確認中として管理。実績確認後にT-538、occupancy、dashboard、入所プロセス管理へ反映する。"
+                 },
+                 {
+                     "date":  "2026/06/23実績",
+                     "type":  "退院帰苑済み",
+                     "name":  "佐久間順子様",
+                     "dest":  "かわしまホーム",
+                     "floor":  "",
+                     "memo":  "退院帰苑済み。ただし退院後フォロー完了ではない。"
+                 },
+                 {
+                     "date":  "2026/06/24以降",
+                     "type":  "退院相談",
+                     "name":  "近藤良雄様",
+                     "dest":  "東戸塚記念病院",
+                     "floor":  "",
+                     "memo":  "退院相談化。退院完了ではなく、人数集計へ推測反映しない。"
+                 },
+                 {
+                     "date":  "2026/06/28実績",
+                     "type":  "入院者リスト",
+                     "name":  "田邉篤様",
+                     "dest":  "東戸塚HP",
+                     "floor":  "2階",
+                     "memo":  "2階入院者。退院調整中だが帰苑済みではない。"
+                 },
+                 {
+                     "date":  "2026/06/28実績",
+                     "type":  "入院者リスト",
+                     "name":  "佐藤禮子様",
+                     "dest":  "保土中HP",
+                     "floor":  "2階",
+                     "memo":  "2階入院者として保持。"
+                 },
+                 {
+                     "date":  "2026/06/28実績",
+                     "type":  "入院者リスト",
+                     "name":  "奈良美奈子様",
+                     "dest":  "横浜市民HP",
+                     "floor":  "2階",
+                     "memo":  "意識障害・嘔吐後救急搬送。原因精査中。医療Aへ接続。"
+                 },
+                 {
+                     "date":  "2026/06/28実績",
+                     "type":  "入院者リスト",
+                     "name":  "亘理浜子様",
+                     "dest":  "東戸塚HP",
+                     "floor":  "3階",
+                     "memo":  "3階入院者として保持。"
+                 },
+                 {
+                     "date":  "2026/06/28実績",
+                     "type":  "入院者リスト",
+                     "name":  "近藤良雄様",
+                     "dest":  "東戸塚HP",
+                     "floor":  "3階",
+                     "memo":  "退院調整中だが帰苑済みではない。"
+                 },
+                 {
+                     "date":  "2026/06/28実績",
+                     "type":  "退院延期・病状経過確認",
+                     "name":  "宇積叫様",
+                     "dest":  "東戸塚HP",
+                     "floor":  "3階",
+                     "memo":  "当初7/6（月）10:00ホーム発で退院予定まで調整済みだったが、発熱・下痢により退院延期。7/6は退院迎えではなく、病状経過・再退院候補日確認として保持する。診療情報提供書、各種サマリー、退院処方2週間分は依頼済み。"
+                 },
+                 {
+                     "date":  "2026/06/28実績",
+                     "type":  "外泊者リスト",
+                     "name":  "齊川マサエ様",
+                     "dest":  "上白根病院",
+                     "floor":  "3階",
+                     "memo":  "7/3時点では3階外泊者欄「上白根病」として確認。7/4退院・本入所切替済みだが、帰苑・本入所切替実績7/5正本では処理確認中として管理。実績確認後にT-538、occupancy、dashboard、入所プロセス管理へ反映する。"
+                 },
+                 {
+                     "date":  "2026/06/28実績",
+                     "type":  "外泊者リスト",
+                     "name":  "山中 文男様",
+                     "dest":  "自宅",
+                     "floor":  "3階",
+                     "memo":  "外泊者氏名欄には表示差異あり。6/29人数集計は左側集計表の外泊1名を採用し、山中文男様の扱いは表示仕様または登録タイミング差として注記保持。"
+                 },
+                 {
+                     "date":  "6/30朝礼差分",
+                     "type":  "帰苑",
+                     "name":  "山中 文男様",
+                     "dest":  "自宅から帰苑",
+                     "floor":  "3階",
+                     "memo":  "6/30朝礼差分：外泊より帰苑・抗原検査陰性。氏名表記は山中文男様へ統一（今回以降この表記で固定）。"
+                 },
+                 {
+                     "date":  "2026/06/30",
+                     "type":  "帰苑",
+                     "name":  "田邉 篤様",
+                     "dest":  "東戸塚記念病院より帰苑",
+                     "floor":  "2階",
+                     "memo":  "6/30退院・帰苑済み。抗原検査陰性。帰苑後24〜72時間観察へ移行。次回固定日：2026/07/28（火）11:00 整形外科受診。"
+                 },
+                 {
+                     "date":  "2026/06/30",
+                     "type":  "LS受入",
+                     "name":  "小林 まり子様",
+                     "dest":  "かわしまホーム",
+                     "floor":  "3階",
+                     "memo":  "6/30 LS受入済み・抗原検査陰性。本入所集計には含めない。環境適応確認へ移行（3階東側より2階環境の方が適応しやすい可能性）。"
+                 },
+                 {
+                     "date":  "2026/06/30",
+                     "type":  "入院",
+                     "name":  "村上 博良様",
+                     "dest":  "保土ヶ谷中央病院",
+                     "floor":  "3階",
+                     "memo":  "6/29 LS受入翌日の6/30救急搬送・入院確定。胆管炎疑い・廃用症候群・胃カメラ途中終了・酸素値低下。生命リスク説明あり。LS受入済み後の入院高温案件として管理。7/1ベッド実績正本候補（7/2朝確認）では短期・入院いずれの人数にも含めない（見聞録分類に従う）。"
+                 },
+                 {
+                     "date":  "2026/07/01",
+                     "type":  "帰苑",
+                     "name":  "亘理 浜子様",
+                     "dest":  "東戸塚記念病院より帰苑",
+                     "floor":  "3階",
+                     "memo":  "7/1退院・帰苑済み。入院中に微熱継続・左肩皮下出血あり。バイタル大きな変化なし。退院後24〜72時間観察。"
+                 },
+                 {
+                     "date":  "2026/07/01",
+                     "type":  "帰苑",
+                     "name":  "近藤 良雄様",
+                     "dest":  "東戸塚記念病院より帰苑",
+                     "floor":  "3階",
+                     "memo":  "7/1退院・帰苑済み。帰苑後も職員殴打・他利用者への攻撃動作・車椅子を蹴る行為あり。介助中に皮膚剥離あり。帰苑後他害リスク高としてA帯管理。"
+                 },
+                 {
+                     "date":  "2026/07/01",
+                     "type":  "本入所切替",
+                     "name":  "財部よしみ様・金崎久美子様・石井正俊様・菊地原孝子様",
+                     "dest":  "LS→本入所",
+                     "floor":  "",
+                     "memo":  "7/1付本入所切替4名。7/2ベッド状況で本入86名→90名へ増加し、切替がベッド実績上反映された形。個別管理上は「本入所切替実績確認対象」として保持し、契約・同意書・医療行為同意書・見聞録処理・請求処理の確認後に完了化。財部よしみ様は財部令子様（発熱・右脇疼痛・転倒後観察対象）と別人。"
+                 },
+                 {
+                     "date":  "7/2時点",
+                     "type":  "退院日調整",
+                     "name":  "佐藤 禮子様",
+                     "dest":  "保土ヶ谷中央病院",
+                     "floor":  "2階",
+                     "memo":  "退院許可あり。診療情報提供書・血液検査データFAX依頼済み。退院日調整ラインへ昇格。帰苑実績確認前に人数集計へ推測反映しない。"
+                 },
+                 {
+                     "date":  "7/2時点",
+                     "type":  "退院延期・病状経過確認",
+                     "name":  "宇積 叫様",
+                     "dest":  "東戸塚記念病院",
+                     "floor":  "3階",
+                     "memo":  "当初7/6（月）10:00ホーム発で退院予定まで調整済みだったが、発熱・下痢により退院延期。7/6は退院迎えではなく、病状経過・再退院候補日確認として保持する。診療情報提供書、各種サマリー、退院処方2週間分は依頼済み。"
+                 },
+                 {
+                     "date":  "7/4予定",
+                     "type":  "退院・本入所切替予定",
+                     "name":  "齊川 マサエ様",
+                     "dest":  "上白根病院→かわしまホーム",
+                     "floor":  "3階",
+                     "memo":  "7/3時点では3階外泊者欄「上白根病」として確認。7/4退院・本入所切替済みだが、帰苑・本入所切替実績7/5正本では処理確認中として管理。実績確認後にT-538、occupancy、dashboard、入所プロセス管理へ反映する。"
+                 },
+                 {
+                     "date":  "7/3時点",
+                     "type":  "集計注記",
+                     "name":  "村上博良様",
+                     "dest":  "保土ヶ谷中央病院",
+                     "floor":  "3階",
+                     "memo":  "7/3見聞録では3階外泊者欄に表示。医療フォロー上は保土ヶ谷中央病院入院案件だが、人数集計上はショート利用者入院のため外泊扱い。入院者数には人数集計上は含めず、医療Aとして継続管理する。"
+                 },
+                 {
+                     "date":  "2026/07/04",
+                     "type":  "入院",
+                     "name":  "亘理 浜子様",
+                     "dest":  "東戸塚記念病院",
+                     "floor":  "3階",
+                     "memo":  "7/4発熱38.0℃、SpO2 92%、酸素2Lで96%へ改善。東戸塚記念病院へ救急搬送し再入院。実在95→94の主因として反映。"
+                 },
+                 {
+                     "date":  "2026/07/04",
+                     "type":  "退院・本入所切替",
+                     "name":  "齊川 マサエ様",
+                     "dest":  "上白根病院→かわしまホーム",
+                     "floor":  "3階",
+                     "memo":  "退院と同時に本入所切替済み。本入＋1／短期−1の区分変更であり、実在増ではない。食事箋受取不安定・補食ゼリー家族了解など処理確認タスクは保持。"
+                 },
+                 {
+                     "date":  "2026/07/05",
+                     "type":  "連絡・説明調整",
+                     "name":  "小林 まり子様",
+                     "dest":  "トライドケアマネジメント山下CM",
+                     "floor":  "",
+                     "memo":  "ショート利用説明への不安あり。7/6優先で山下CMへ連絡し、説明経緯・利用期間認識・再説明方法を確認する。"
+                 }
+             ],
+    "pipeline":  [
+                     {
+                         "stage":  "判定会通過・入所／LS調整プール",
+                         "count":  4,
+                         "status":  "6/25判定会通過後工程＋7/2相談日誌・朝礼反映",
+                         "next":  "小林まり子様：6/30 LS受入済み・環境適応確認へ（本入所集計には含めない）／高橋米喜様：判定会通過・皮膚科受診調整／家族連絡待ち／伊達久子様：判定会通過・入所日調整予定／誉田美喜江様：T-607を現行正とし、7/22 13:00〜14:00 LS入所、7/25 11:00〜11:30 東川島診療所にて主治医変更予定。",
+                         "card":  "入所プロセス管理表"
+                     },
+                     {
+                         "stage":  "別ライン",
+                         "count":  1,
+                         "status":  "菊地原勇様は入所プロセスではなく療養型転院調整ライン",
+                         "next":  "育成会横浜病院 判定会通過・面談日程調整待ち。dashboard／occupancy側で医療・退所案件として前面化",
+                         "card":  "kikuchihara-isamu-acp-20260515"
+                     },
+                     {
+                         "stage":  "満床化逆算",
+                         "count":  "本入96まで5名／予算93名まで2名／全体106まで12床",
+                         "status":  "直近正本は7/6全棟表示値：実在97名／入所91名／短期11名／外泊1名／入院4名。",
+                         "next":  "7/4・7/5正本を反映。齊川様の区分変更と亘理様の再入院を混同しない。",
+                         "card":  "bed-occupancy-admission-pipeline-20260604"
+                     },
+                     {
+                         "stage":  "7/1本入所切替4名・実績確認",
+                         "count":  4,
+                         "status":  "財部よしみ様・金崎久美子様・石井正俊様・菊地原孝子様。7/2ベッド状況で本入86名→90名へ増加し、切替がベッド実績上反映された形。",
+                         "next":  "各人の本入所切替実施の有無、契約、同意書、医療行為同意書、見聞録処理、請求処理、ベッド集計反映、本入所契約率反映、入所プロセス管理への反映を確認後に個別完了化する。完了ログ化は実績確認後。",
+                         "card":  "入所プロセス管理表"
+                     },
+                     {
+                         "stage":  "7/4退院・本入所切替予定",
+                         "count":  1,
+                         "status":  "齊川マサエ様：7/4（土）10:30上白根病院着・退院、同日本入所切替予定。三村Dr.承諾あり。",
+                         "next":  "退院時情報・診療情報提供書・処方・家族手続き・本入所切替書類・見聞録処理・契約処理・請求処理・ベッド集計反映を確認する。7/2時点では予定として集計へ反映しない。",
+                         "card":  "入所プロセス管理表"
+                     },
+                     {
+                         "stage":  "6/30見聞録ベッド状況",
+                         "count":  "実在90名・本入86名・短期11名・外泊2名・入院5名（2階実在46／3階実在44）",
+                         "status":  "6/30は履歴値。現在の直近値は7/3全棟表示値。",
+                         "next":  "6/30見聞録画像確認値（実在90／入所86／短期11／外泊2／入院5、2階46／3階44）は履歴保持し、7/2実績正本と混同しない。",
+                         "card":  "bed-occupancy-history"
+                     },
+                     {
+                         "stage":  "6/25ベッド状況",
+                         "count":  "実在95名・本入87名・短期14名・外泊1名・入院5名",
+                         "status":  "6/25は履歴値。現在の直近値は7/3全棟表示値。",
+                         "next":  "6/25・6/26・6/28実績は履歴保持し、6/29正本候補と混同しない。",
+                         "card":  "bed-occupancy-history"
+                     },
+                     {
+                         "stage":  "6/28ベッド状況",
+                         "count":  "実在92名・本入87名・短期13名・外泊2名・入院6名",
+                         "status":  "6/28実績は履歴保持。7/3全棟表示値が直近値。",
+                         "next":  "今後の予定は7/5正本に反映済み。",
+                         "card":  "bed-occupancy-history"
+                     }
+                 ],
+    "dataQuality":  [
+                        {
+                            "date":  "2026-06-09",
+                            "note":  "6/8実績へ更新。実在室99名、入所89名、短期13名、外泊2名、入院1名。入院者は稲葉育代様・諸田さと枝様の2名。光岡米子様は6/7死亡退所として入院者一覧から除外。死亡時刻23:40／23:46の差異は正本確認待ち。"
+                        },
+                        {
+                            "date":  "2026-06-11",
+                            "note":  "6/9実績を履歴保持し、6/10実績を直近値として追加。6/10は山中文男様が外泊より帰苑、抗原検査陰性。実在100名、入所89名、短期13名、外泊1名、入院1名。"
+                        },
+                        {
+                            "date":  "2026-06-11",
+                            "note":  "階別履歴訂正：6/8 3階は本入44・外泊1、6/9 3階は本入44。全体値は変更なし。日次floor-sum 5系統警告ガードを追加。"
+                        },
+                        {
+                            "date":  "2026-06-12",
+                            "note":  "6/11実績を直近値として追加。実在100名、入所89名、短期13名、外泊1名、入院1名。稲葉育代様は6/11退院・帰苑後抗原検査陰性。入院者は諸田さと枝様1名。"
+                        },
+                        {
+                            "date":  "2026/06/14",
+                            "note":  "差し戻し補正：6/12実績を6/11と6/13の中間日に追加。実在99名、入所89名、短期12名、外泊1名、入院1名。外泊者は服部裕子様、入院者は諸田さと枝様。"
+                        },
+                        {
+                            "date":  "2026/06/15",
+                            "note":  "6/14実績を直近値として追加。実在室96名、本入88名、短期10名、外泊0名、入院者は2名。2階入院者は田邉篤様、3階入院者は佐久間順子様。服部裕子様は帰苑済み・抗原陰性。6/13以前の履歴は保持。"
+                        },
+                        {
+                            "date":  "2026/06/19",
+                            "note":  "差し戻し補正：6/15入院3名・実在96名、6/16近藤良雄様入院で入院4名・実在95名、6/17佐藤禮子様入院で入院5名・実在94名の推移を連続保持。"
+                        },
+                        {
+                            "date":  "2026/06/19",
+                            "note":  "過去履歴：6/22実績は実在92名／本入87名／短期11名／外泊0名／入院6名。直近正本としては扱わない。"
+                        },
+                        {
+                            "date":  "2026/06/19 v3.5.5",
+                            "note":  "6/18ベッド状況の確定値を直近正本として追加。6/15→6/16→6/17→6/18の履歴を連続保持。6/19転院・緊急SSは予定影響として保持。"
+                        },
+                        {
+                            "date":  "2026/06/24",
+                            "item":  "6/23ベッド正本",
+                            "note":  "過去履歴：6/24実績は本入87名／短期12名／外泊1名／入院5名／実在93名。6/25実績は履歴として保持するため、6/24実績は履歴として保持する。"
+                        },
+                        {
+                            "date":  "2026/06/26",
+                            "item":  "6/25ベッド正本",
+                            "note":  "6/25実績：実在95名／本入87名／短期14名／外泊1名／入院5名。6/24実績は履歴として保持し、6/25実績は履歴として保持する。6/27以降の退院許可・退院予定・入所予定・LS予定は、7/5正本に反映済み。"
+                        },
+                        {
+                            "date":  "2026/06/30",
+                            "item":  "6/29実績正本候補",
+                            "note":  "6/29実績正本候補：実在93名／本入87名／短期14名／外泊1名／入院6名。階別内訳取得済み（2階49／3階44）。計欄を優先し、単純式94との差異および外泊者氏名欄（齊川マサエ様・山中文男様）との表示差異は注記保持。個別状態は相談日誌を優先。"
+                        },
+                        {
+                            "date":  "2026/07/02",
+                            "item":  "7/3全棟表示値",
+                            "note":  "7/2実績正本：実在95名（男28／女67）／入所90名（男25／女65）／短期10名（男4／女6）／外泊2名（男1／女1）／入院3名（女3）。整合：実在95＝入所90＋短期10−外泊2−入院3（男28＝25＋4−1−0／女67＝65＋6−1−3）。6/30見聞録画像確認値（実在90／入所86／短期11／外泊2／入院5／2階実在46／3階実在44）を履歴として挿入。以前共有値（実在94／短期15／2階49／3階45）は採用しない。7/1本入所切替4名（財部よしみ様・金崎久美子様・石井正俊様・菊地原孝子様）で本入86→90名。個別完了処理は契約・同意・請求・見聞録処理確認後。田邉篤様6/30帰苑済み、亘理浜子様・近藤良雄様7/1帰苑済み、村上博良様6/30保土ヶ谷中央病院入院確定を反映。山中氏表記ゆれは山中文男様へ統一。"
+                        },
+                        {
+                            "date":  "2026/07/04",
+                            "item":  "occupancy v3.15.0 6/1〜6/3階別補完・7/3全棟正本化",
+                            "note":  "6/1〜6/3は全体・2階・3階を補完。不整合は注記し補正なし。7/3は全棟表示値95を全体集計正本として採用し、2階49・3階47は女性LS転ベッド反映差の可能性として階別参考値表示。"
+                        },
+                        {
+                            "date":  "2026/07/06",
+                            "item":  "occupancy v3.15.0 7/4・7/5正本反映",
+                            "note":  "7/6全棟・2階・3階の確認値を追加。直近正本は7/6全棟：入所91／短期11／外泊1／入院4／実在97。7/5正本94は履歴として保持。"
+                        }
+                    ],
+    "notes":  {
+                  "rate":  "稼働率は実在数（外泊・入院控除後）で算定。直近正本は2026/07/06全棟表示値：実在97床、91.5%。7/5実在94および7/3実在95は履歴として保持し、直近正本には使用しない。",
+                  "enrolled":  "本入は91/96床、短期11/10床、全体実在は97/106床。7/6正本は全棟：入所91／短期11／外泊1／入院4／実在97として扱う。",
+                  "vacancy":  "7/6全棟値では全体106床まで不足9床。本入96床までは不足5名。",
+                  "budget":  "本入91名。予算93名までは不足2名、定員96名までは不足5名。村上博良様は医療上入院だが人数集計上は外泊扱いを継続。",
+                  "decision":  "7/6直近正本：全棟 本入91／短期11／外泊1／入院4／実在97。2階 本入45／短期7／外泊0／入院2／実在50。3階 本入46／短期4／外泊1／入院2／実在47。7/5実在94は履歴として保持し、直近正本には使用しない。",
+                  "risk":  "齊川マサエ様の本入所切替を実在増と説明しない。亘理浜子様の再入院を実在減の主因として扱う。7/3以前の補完・履歴データは保持する。",
+                  "v16_policy":  "実調後入所は原則LS受入を経由し、直入は例外。LS受入済と本入所切替済は分けて管理し、LS受入済を本入所済集計に含めない。本入所切替は契約・同意書・医療行為同意書・見聞録・請求処理の確認後に個別完了化する。ベッド上の本入91と、入所プロセス管理上の個別完了化件数は別指標。v16_1の列追加・29列構造は今回導入しない。"
+              },
+    "targets":  {
+                    "honnyu":  96,
+                    "budget":  93,
+                    "short":  10,
+                    "total_capacity":  106,
+                    "honnyu_capacity":  96,
+                    "honnyu_budget_reference":  93,
+                    "current_honnyu_registered":  91
+                },
+    "latest":  {
+                   "date":  "2026-07-06",
+                   "as_of":  "2026-07-06",
+                   "occupied":  97,
+                   "honnyu":  91,
+                   "short":  11,
+                   "leave":  1,
+                   "hospital":  4,
+                   "floor2":  {
+                                  "honnyu":  45,
+                                  "short":  7,
+                                  "leave":  0,
+                                  "hospital":  2,
+                                  "occupied":  50
+                              },
+                   "floor3":  {
+                                  "honnyu":  46,
+                                  "short":  4,
+                                  "leave":  1,
+                                  "hospital":  2,
+                                  "occupied":  47
+                              },
+                   "note":  "直近正本は7/6全棟表示値。全棟：入所91／短期11／外泊1／入院4／実在97。2階：入所45／短期7／外泊0／入院2／実在50。3階：入所46／短期4／外泊1／入院2／実在47。7/5実在94および7/3実在95は履歴として保持するが、直近正本には使用しない。"
+               },    "pendingReview":  [
+                          {
+                              "date":  "2026/07/03",
+                              "item":  "T-538 7/3ベッド状況｜全棟正本・階別参考値",
+                              "status":  "全棟正本化",
+                              "received":  {
+                                               "total":  {
+                                                             "admit":  90,
+                                                             "short":  10,
+                                                             "leave":  2,
+                                                             "hospital":  3,
+                                                             "occupied":  95
+                                                         },
+                                               "floor2":  {
+                                                              "admit":  45,
+                                                              "short":  6,
+                                                              "leave":  0,
+                                                              "hospital":  2,
+                                                              "occupied":  49
+                                                          },
+                                               "floor3":  {
+                                                              "admit":  45,
+                                                              "short":  5,
+                                                              "leave":  2,
+                                                              "hospital":  1,
+                                                              "occupied":  47
+                                                          }
+                                           },
+                              "mismatch":  [
+                                               "2階49＋3階47＝96だが、全棟合計は95",
+                                               "2階短期6＋3階短期5＝11だが、全棟短期は10"
+                                           ],
+                              "next":  "7/3全棟表示値を全体集計正本として採用。階別値は女性LS転ベッド反映差の可能性として注記付き表示する。"
+                          },
+                          {
+                              "date":  "2026/07/05",
+                              "item":  "7/5ベッド状況｜全棟正本・階別値",
+                              "status":  "正本採用",
+                              "received":  {
+                                               "total":  {
+                                                             "admit":  91,
+                                                             "short":  9,
+                                                             "leave":  2,
+                                                             "hospital":  4,
+                                                             "occupied":  94
+                                                         },
+                                               "floor2":  {
+                                                              "admit":  45,
+                                                              "short":  6,
+                                                              "leave":  0,
+                                                              "hospital":  2,
+                                                              "occupied":  49
+                                                          },
+                                               "floor3":  {
+                                                              "admit":  46,
+                                                              "short":  3,
+                                                              "leave":  2,
+                                                              "hospital":  2,
+                                                              "occupied":  45
+                                                          }
+                                           },
+                              "mismatch":  [
+
+                                           ],
+                              "next":  "7/5全棟表示値は履歴として保持し、直近正本には使用しない。7/6全棟表示値をdashboard・ベッド管理表へ同期済み。"
+                          }
+                      ]
+};
+const cap = OCCUPANCY_DATA.capacity;
+const budget = OCCUPANCY_DATA.budget;
+
+const sum = obj => Number.isFinite(Number(obj?.total)) ? Number(obj.total) : Number(obj?.m || 0) + Number(obj?.f || 0);
+
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  "\"": "&quot;",
+  "'": "&#39;"
+}[c]));
+
+const pct = (n, d) => d ? (n / d * 100).toFixed(1) : "0.0";
+
+const targets = OCCUPANCY_DATA.targets;
+const totalRows = OCCUPANCY_DATA.days.filter(r => r.scope === "全体");
+const latest = totalRows[totalRows.length - 1];
+OCCUPANCY_DATA.latest = {
+  date: latest.date,
+  occupied: Number.isFinite(latest.occupiedOverride) ? latest.occupiedOverride : sum(latest.admit) + sum(latest.short) - sum(latest.leave) - sum(latest.hospital),
+  honnyu: targets.current_honnyu_registered,
+  short: sum(latest.short),
+  leave: sum(latest.leave),
+  hospital: sum(latest.hospital)
+};
+const rawHonnyu = sum(latest.admit);
+const honnyu = targets.current_honnyu_registered;
+const short = sum(latest.short);
+const hospital = sum(latest.hospital);
+const latestOccupied = Number.isFinite(latest.occupiedOverride) ? latest.occupiedOverride : rawHonnyu + short - sum(latest.leave) - hospital;
+const physicalVacancy = Math.max(0, targets.total_capacity - latestOccupied);
+const completeVacancy = Math.max(0, physicalVacancy - hospital);
+const honnyu96Gap = Math.max(0, targets.honnyu_capacity - honnyu);
+const honnyuBudgetGap = Math.max(0, targets.honnyu_budget_reference - honnyu);
+const total106Gap = Math.max(0, targets.total_capacity - latestOccupied);
+const signed = (n,unit="名") => n>0?`+${n}${unit}`:`${n}${unit}`;
+const enrolled = honnyu + short;
+
+document.getElementById("kpiView").innerHTML = [
+  {label:"本入96床まで", value:`不足${honnyu96Gap}名`, sub:`本入${honnyu}/96床`, cls:"alert"},
+  {label:"全体106床まで", value:`あと${total106Gap}床`, sub:`実在${latestOccupied}/106床`, cls:"alert"},
+  {label:"LS受入先行集計", value:"2〜3か月", sub:"LS受入後の本入化目安", cls:""},
+  {label:"空床内訳", value:`${physicalVacancy}床`, sub:`完全空床${completeVacancy}床＋入院帰苑待ち${hospital}床`, cls:""},
+  {label:"ショート", value:`${short}名`, sub:`計画${budget.short}名・空床活用で補完`, cls:"good"},
+  {label:"総在籍", value:`${enrolled}名`, sub:`入院${hospital}名を含む管理母数`, cls:""}
+].map(k => `<div class="kpi ${k.cls}"><small>${esc(k.label)}</small><b>${esc(k.value)}</b><span>${esc(k.sub)}</span></div>`).join("");
+
+document.getElementById("decisionText").textContent = OCCUPANCY_DATA.notes.decision;
+
+const allocationCompleteVacancy = total106Gap;
+document.getElementById("allocationBar").innerHTML =
+  `<div class="seg honnyu" style="width:${honnyu / cap.total * 100}%">本入 ${honnyu}</div>
+   <div class="seg short" style="width:${short / cap.total * 100}%">短期 ${short}</div>
+   <div class="seg hospital" style="width:${hospital / cap.total * 100}%">入院 ${hospital}</div>
+   <div class="seg empty" style="width:${allocationCompleteVacancy / cap.total * 100}%">完全空床 ${allocationCompleteVacancy}</div>`;
+
+document.getElementById("allocationLegend").innerHTML =
+  `<div><span class="sw blue"></span>本入 ${honnyu}/${cap.honnyu}</div>
+   <div><span class="sw green"></span>短期 ${short}/${cap.short}</div>
+   <div><span class="sw amber"></span>入院帰苑待ち ${hospital}</div>
+   <div><span class="sw mint"></span>完全空床 ${allocationCompleteVacancy}</div>`;
+
+const targetRows = [
+  {name:"本入96床", target:targets.honnyu_capacity, actual:honnyu, max:cap.honnyu, color:"var(--blue)", delta:-honnyu96Gap},
+  {name:"参考：予算93名", target:targets.honnyu_budget_reference, actual:honnyu, max:cap.honnyu, color:"var(--amber)", delta:-honnyuBudgetGap},
+  {name:"ショート10床", target:budget.short, actual:short, max:budget.short, color:"var(--green)", delta:short - budget.short},
+  {name:"全体106床", target:targets.total_capacity, actual:latestOccupied, max:targets.total_capacity, color:"var(--green)", delta:-total106Gap}
+];
+document.getElementById("targetActualView").innerHTML = targetRows.map(r => {
+  const actualW = Math.min(100, r.actual / r.max * 100);
+  const targetW = Math.min(100, r.target / r.max * 100);
+  const deltaClass = r.delta < 0 ? "neg" : "pos";
+  return `<div class="target-row"><div class="target-head"><strong>${esc(r.name)} 目標${r.target} / 実績${r.actual}</strong><span class="delta ${deltaClass}">${signed(r.delta)}</span></div><div class="target-track"><i style="width:${actualW}%;background:${r.color}"></i><span class="target-mark" style="left:${targetW}%"></span></div></div>`;
+}).join("") + `<p class="panel-note">この欄は目標との差を見るグラフ。本入は${honnyu}/${cap.honnyu}床で不足${honnyu96Gap}名、予算${targets.honnyu_budget_reference}名は参考値。ショートは${short}/${budget.short}で${signed(short - budget.short)}、全体は${latestOccupied}/${targets.total_capacity}床で不足${total106Gap}床。</p>`;
+
+const latestFloors = ["2階","3階"].map(scope => OCCUPANCY_DATA.days.find(r => r.date === latest.date && r.scope === scope)).filter(Boolean);
+document.getElementById("floorCards").innerHTML = latestFloors.length ? latestFloors.map(r => {
+  const actual = Number.isFinite(r.occupiedOverride) ? r.occupiedOverride : sum(r.admit) + sum(r.short) - sum(r.leave) - sum(r.hospital);
+  const v = r.capacity - actual;
+  return `<div class="floor-card"><small>${esc(r.scope)}</small><b>${actual} / ${r.capacity}</b><span>空床${v}・稼働率${(actual / r.capacity * 100).toFixed(1)}%</span>${r.quality ? `<p class="panel-note">${esc(r.quality)}</p>` : ""}<div class="bar"><i style="width:${actual / r.capacity * 100}%"></i></div></div>`;
+}).join("") : `<div class="floor-card"><small>階別未分解</small><b>${latestOccupied} / ${targets.total_capacity}</b><span>直近日の階別値で確認。</span><div class="bar"><i style="width:${latestOccupied / targets.total_capacity * 100}%"></i></div></div>`;
+
+document.getElementById("flowView").innerHTML = [
+  [`本入${cap.honnyu}床まで不足${honnyu96Gap}名`, `本入${honnyu}/${cap.honnyu}床。予算${targets.honnyu_budget_reference}名は参考値。`, "blue"],
+  [`ショート${budget.short}床に対して${signed(short - budget.short)}`, `${short}/${budget.short}床で目標との差を見る。本入${cap.honnyu}床到達とは別に見る。`, "green"],
+  [`全体${targets.total_capacity}床まで不足${total106Gap}床`, `実在${latestOccupied}名。入院${hospital}名・外泊${sum(latest.leave)}名・完全空床・短期充填可能床を分ける。`, "amber"],
+  ["光岡米子様 死亡退所", "6/7付死亡退所。死亡時刻23:40／23:46の差異は正本確認待ち。入院者一覧から除外。", "red"],
+  ["到達見込", "現状ペース逆算は低信頼の参考値として日次で確認する。", "green"]
+].map(i => `<div class="flow-node"><span class="tag ${i[2]}">${esc(i[0])}</span><p>${esc(i[1])}</p></div>`).join("");
+
+document.getElementById("notesView").innerHTML = [
+  ["6/1〜6/3階別補完", "6/1〜6/3は全体・2階・3階の見聞録確認値を補完。各日とも全体値と階別合算に不一致があるため、全体画面確認値／階別参考値／不整合注記つきで保持し、補正・按分はしない。"],
+  ["7/6直近正本", "直近正本は7/6全棟表示値。全棟：入所91／短期11／外泊1／入院4／実在97。2階：入所45／短期7／外泊0／入院2／実在50。3階：入所46／短期4／外泊1／入院2／実在47。"],
+  ["履歴保持", "7/5実在94および7/3実在95は履歴として保持するが、直近正本・稼働率トレンド・目標vs実績には使用しない。"],
+  ["主集計", `本入${cap.honnyu}床までは不足${honnyu96Gap}名。全体${targets.total_capacity}床までは不足${total106Gap}床。予算${targets.honnyu_budget_reference}名は参考値。`],
+  ["空床内訳", `入院${hospital}名・外泊${sum(latest.leave)}名・完全空床・短期充填可能床を分けて確認。`]
+].map(([h,b])=>`<div class="note-card"><b>${esc(h)}</b>${esc(b)}</div>`).join("");
+
+const sumRowOccupied = r =>
+  Number.isFinite(r.occupiedOverride)
+    ? r.occupiedOverride
+    : sum(r.admit) + sum(r.short) - sum(r.leave) - sum(r.hospital);
+
+const occupiedSex = (r, sex) => {
+  if(r.displayGenderTotal) return sex === "m" ? r.displayGenderTotal.male : r.displayGenderTotal.female;
+  return Number(r.admit?.[sex] || 0)
+    + Number(r.short?.[sex] || 0)
+    - Number(r.leave?.[sex] || 0)
+    - Number(r.hospital?.[sex] || 0);
+};
+const part = (obj, sex) => obj?.[sex] ?? "-";
+document.getElementById("summaryRows").innerHTML = totalRows.map(r => `<tr><td>${r.date}</td><td>${r.scope}</td><td class="num strong">${sumRowOccupied(r)}</td><td class="num strong">${pct(sumRowOccupied(r), r.capacity)}%</td><td class="num">${sum(r.admit)}</td><td class="num">${sum(r.short)}</td><td class="num">${sum(r.leave)}</td><td class="num">${sum(r.hospital)}</td><td>${esc(r.source)}${r.quality ? ` <span class="tag amber">${esc(r.quality)}</span>` : ""}</td></tr>`).join("");
+document.getElementById("detailRows").innerHTML = OCCUPANCY_DATA.days.map(r => `<tr><td>${r.date}</td><td>${r.scope}</td><td class="num">${r.capacity}</td><td class="num">${part(r.admit,"m")}</td><td class="num">${part(r.admit,"f")}</td><td class="num">${sum(r.admit)}</td><td class="num">${part(r.short,"m")}</td><td class="num">${part(r.short,"f")}</td><td class="num">${sum(r.short)}</td><td class="num">${part(r.leave,"m")}</td><td class="num">${part(r.leave,"f")}</td><td class="num">${sum(r.leave)}</td><td class="num">${part(r.hospital,"m")}</td><td class="num">${part(r.hospital,"f")}</td><td class="num">${sum(r.hospital)}</td><td class="num strong">${occupiedSex(r,"m")}</td><td class="num strong">${occupiedSex(r,"f")}</td><td class="num strong">${sumRowOccupied(r)}</td><td class="num strong">${pct(sumRowOccupied(r), r.capacity)}%</td><td>${esc(r.source)}${r.quality ? ` <span class="tag amber">${esc(r.quality)}</span>` : ""}</td></tr>`).join("");
+document.getElementById("flowRows").innerHTML = OCCUPANCY_DATA.flow.map(i => `<tr><td>${esc(i.date)}</td><td><span class="tag ${i.type === "入院" ? "amber" : i.type === "死亡退所" ? "red" : "blue"}">${esc(i.type)}</span></td><td>${esc(i.name)}</td><td>${esc(i.dest)}</td><td>${esc(i.floor)}</td><td>${esc(i.memo)}</td></tr>`).join("");
+document.getElementById("pipelineRows").innerHTML = OCCUPANCY_DATA.pipeline.map(i => `<tr><td>${esc(i.stage)}</td><td>${esc(i.count)}</td><td><span class="tag amber">${esc(i.status)}</span></td><td>${esc(i.next)}</td><td>${esc(i.card)}</td></tr>`).join("");
+
+function sparkSvg(values, targetPct, labels = []){
+  const w=520, h=230, pad=28, axisPad=26;
+  const plotBottom=h-pad-axisPad;
+  const denom=Math.max(values.length-1, 1);
+  const xs=values.map((_,i)=>pad+i*(w-pad*2)/denom);
+  const ys=values.map(v=>plotBottom-(v-90)/(100-90)*(plotBottom-pad));
+  const points=xs.map((x,i)=>`${x},${ys[i]}`).join(" ");
+  const ty=plotBottom-(targetPct-90)/(100-90)*(plotBottom-pad);
+  const tickIndexes = Array.from(new Set([0, Math.round(denom*0.25), Math.round(denom*0.5), Math.round(denom*0.75), denom])).filter(i => labels[i]);
+  const shortDate = label => String(label).replace(/^\d{4}[/-]/, "").replace(/[/-]0?/g, "/").replace(/^0/, "");
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" role="img" aria-label="稼働率推移">
+    <line x1="${pad}" y1="${ty}" x2="${w-pad}" y2="${ty}" stroke="#64748b" stroke-dasharray="6 4"/>
+    <polyline points="${points}" fill="none" stroke="#2563eb" stroke-width="4"/>
+    ${xs.map((x,i)=>`<circle cx="${x}" cy="${ys[i]}" r="4" fill="#2563eb"><title>ベッド稼働率・入退所状況 2026-07-07 v3.16.0｜7/6正本反映</title></circle>`).join("")}
+    <line x1="${pad}" y1="${plotBottom+8}" x2="${w-pad}" y2="${plotBottom+8}" stroke="#cbd5e1"/>
+    ${tickIndexes.map(i=>`<line x1="${xs[i]}" y1="${plotBottom+4}" x2="${xs[i]}" y2="${plotBottom+12}" stroke="#94a3b8"/><text x="${xs[i]}" y="${h-8}" text-anchor="middle" font-size="11" fill="#64748b">${shortDate(labels[i])}</text>`).join("")}
+    <text x="${pad}" y="20" font-size="13" font-weight="700" fill="#111827">稼働率推移（参考ライン ${targetPct}%）</text>
+  </svg>`;
+}
+document.getElementById("trendChart").innerHTML = sparkSvg(totalRows.map(r=>Number(pct(sumRowOccupied(r), r.capacity))), budget.ratePct, totalRows.map(r=>r.date));
+document.getElementById("compositionChart").innerHTML = `<svg viewBox="0 0 560 240" width="100%" height="100%" role="img" aria-label="実在室と空床の内訳">
+  <text x="34" y="24" font-size="13" font-weight="700" fill="#111827">現在の実在室：${latestOccupied}/${targets.total_capacity}床（${pct(latestOccupied, targets.total_capacity)}%）</text>
+  <text x="34" y="45" font-size="11" fill="#475569">上の「目標 vs 実績」は不足数、この図は106床の中身を確認するための内訳です。</text>
+  <rect x="34" y="66" width="440" height="28" rx="3" fill="#e2e8f0"/>
+  <rect x="34" y="66" width="${latestOccupied/targets.total_capacity*440}" height="28" rx="3" fill="#2563eb"/>
+  <line x1="${34+targets.honnyu_capacity/targets.total_capacity*440}" y1="60" x2="${34+targets.honnyu_capacity/targets.total_capacity*440}" y2="102" stroke="#0f172a" stroke-dasharray="4 3"/>
+  <text x="${34+targets.honnyu_capacity/targets.total_capacity*440}" y="116" text-anchor="middle" font-size="10" fill="#475569">本入96床目安</text>
+  <text x="484" y="86" font-size="12" font-weight="700" fill="#111827">不足${total106Gap}床</text>
+  <rect x="34" y="138" width="${honnyu/cap.honnyu*300}" height="20" fill="#2563eb"/>
+  <text x="34" y="130" font-size="12" font-weight="700" fill="#111827">本入登録 ${honnyu}/${cap.honnyu}（不足${honnyu96Gap}名）</text>
+  <rect x="34" y="186" width="${Math.min(short/budget.short,1.15)*300}" height="20" fill="#16a34a"/>
+  <line x1="334" y1="180" x2="334" y2="212" stroke="#0f172a" stroke-dasharray="4 3"/>
+  <text x="34" y="178" font-size="12" font-weight="700" fill="#111827">ショート ${short}/${budget.short}（${signed(short - budget.short)}）</text>
+  <text x="350" y="154" font-size="11" fill="#475569">入院帰苑待ち ${hospital}名</text>
+  <text x="350" y="176" font-size="11" fill="#475569">完全空床 ${completeVacancy}床</text>
+  <text x="350" y="198" font-size="11" fill="#475569">外泊 ${sum(latest.leave)}名</text>
+</svg>`
+
+</script>
+</body>
+</html>
+
+
+
