@@ -1,0 +1,201 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>asami OS 朝盤</title>
+<style>
+/* ── asami OS 朝盤 v2.0 ──
+   文法：介護施設の朝の申し送りボード
+   色：藍1色＋墨＋鼠。朱は「今日」と最優先にのみ
+   運用：DAILY_DATA差し替えのみ。レール位置・曜日は自動計算
+*/
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ai:#22456e; --ai-usui:#e9eef5;
+  --sumi:#26262b; --nezu:#8b8b90; --usunezu:#dcdcdf;
+  --shu:#c0392b; --ji:#fbfbf9;
+}
+body{font-family:"BIZ UDGothic","Yu Gothic","Hiragino Kaku Gothic ProN",sans-serif;
+  background:var(--ji);color:var(--sumi);max-width:820px;margin:0 auto;
+  padding:36px 28px 64px;line-height:1.7;font-size:14px}
+.ban-head{display:flex;align-items:baseline;gap:14px;padding-bottom:10px;border-bottom:3px double var(--ai);margin-bottom:6px}
+.ban-head .hi{font-size:34px;font-weight:800;color:var(--ai);font-feature-settings:"tnum"}
+.ban-head .yobi{font-size:15px;font-weight:700;color:var(--ai)}
+.ban-head .dai{margin-left:auto;font-size:12px;color:var(--nezu);letter-spacing:.14em}
+.unten{margin-bottom:34px;font-size:13px}
+.unten b{background:var(--ai);color:#fff;font-weight:700;padding:1px 10px;margin-right:10px;letter-spacing:.1em}
+.unten u{text-decoration-color:var(--ai)}
+h2{font-size:15px;font-weight:800;letter-spacing:.08em;border-left:6px solid var(--ai);padding-left:12px;margin:38px 0 14px}
+h2 small{font-weight:400;color:var(--nezu);font-size:11px;margin-left:10px}
+.sanbun{border-top:1px solid var(--sumi)}
+.sanbun-row{display:grid;grid-template-columns:118px 1fr;border-bottom:1px solid var(--usunezu)}
+.sanbun-row:last-child{border-bottom:1px solid var(--sumi)}
+.sanbun-key{padding:12px 10px;font-weight:800;font-size:13px;color:var(--ai);background:var(--ai-usui)}
+.sanbun-key .yaku{display:block;font-size:10px;font-weight:400;color:var(--nezu);margin-top:2px}
+.sanbun-body{padding:12px 14px}
+.sanbun-body li{list-style:none;padding:3px 0 3px 1em;text-indent:-1em}
+.sanbun-body li::before{content:"・"}
+.sanbun-body .chu{color:var(--nezu);font-size:12px}
+.rail{position:relative;height:4px;background:var(--usunezu);margin:56px 8px 104px}
+.rail-tick{position:absolute;top:-7px;width:2px;height:18px;background:var(--ai)}
+.rail-tick.kyou{background:var(--shu);width:3px}
+.rail-hi{position:absolute;top:-46px;transform:translateX(-50%);text-align:center;font-feature-settings:"tnum";white-space:nowrap}
+.rail-hi .d{font-size:16px;font-weight:800;color:var(--shu);display:block;line-height:1.2}
+.rail-hi .w{font-size:10px;color:var(--nezu)}
+.rail-name{position:absolute;top:20px;transform:translateX(-50%);font-size:11px;text-align:center;line-height:1.5;white-space:nowrap}
+.rail-name b{color:var(--ai)}
+.rail-name em{font-style:normal;display:block;color:var(--nezu);font-size:10px}
+.rail-name.shita2{top:62px}
+.rail-name.shita2::before{content:"";position:absolute;left:50%;top:-40px;width:1px;height:38px;background:var(--usunezu)}
+.rail-chu{font-size:11px;color:var(--nezu);margin-top:-78px;padding-left:8px}
+table.hoji{width:100%;border-collapse:collapse;font-size:13px}
+table.hoji th{font-size:11px;font-weight:700;color:var(--nezu);text-align:left;border-bottom:1px solid var(--sumi);padding:4px 8px}
+table.hoji td{border-bottom:1px solid var(--usunezu);padding:9px 8px;vertical-align:top}
+table.hoji td.na{font-weight:800;white-space:nowrap}
+table.hoji td.jou{white-space:nowrap;color:var(--ai);font-weight:700}
+table.hoji tr.saiyuu td.jou{color:var(--shu)}
+table.hoji td.tsugi{white-space:nowrap;color:var(--nezu);font-size:12px}
+.imashime{background:var(--ai-usui);padding:14px 18px;font-size:13px}
+.imashime li{list-style:none;padding:3px 0 3px 1.2em;text-indent:-1.2em}
+.imashime li::before{content:"—　";color:var(--ai);font-weight:700}
+.musubi{margin-top:36px;padding-top:14px;border-top:3px double var(--ai);font-size:13.5px}
+.musubi b{color:var(--ai)}
+.seigou{margin-top:10px;font-size:11px;color:var(--nezu)}
+.asaban-nav{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 24px;padding:8px 0 0}
+.asaban-nav a{border:1px solid var(--ai);color:var(--ai);background:#fff;text-decoration:none;border-radius:4px;padding:5px 10px;font-size:12px;font-weight:800}
+.asaban-nav a:hover{background:var(--ai-usui)}
+@media print{body{padding:10mm}.seigou{display:none}.asaban-nav{display:none}}
+</style>
+</head>
+<body>
+<nav class="asaban-nav"><a href="dashboard_2026-07-07_evening_v8_45_0_7月7日夕方版.html">dashboardへ戻る</a><a href="occupancy_admission_2026-07-07_evening_v3_17_0_月平均稼働率反映.html">occupancy</a><a href="ベッド管理表_かわしまホーム_2026-07-07夕方版_v1_6_月平均稼働率反映.html">ベッド管理表</a><a href="入所プロセス管理_進捗リードタイム_可視化版_2026-07-07_v15_18_7月7日追記_日数反映修正版.html">入所プロセス管理</a><a href="plan_signature_tracker_2026-07-07_evening_v3_22_0_7月7日夕方版.html">plan tracker</a></nav>
+<div id="app"></div>
+
+<script>
+'use strict';
+// ══════════════════════════════════════════════
+//  DAILY_DATA ── ここだけ差し替えで毎日発行
+//  発行：Claude出張所 Ver.29／2026-07-07 夕方版
+// ══════════════════════════════════════════════
+const DAILY_DATA = {
+  date: "2026-07-07",
+  gou: "Claude出張所 Ver.29 / v2.2.0 7月7日夕方版・月平均稼働率接続",
+  unten: {
+    mode: "朝盤 v2.1",
+    bun: '7/6相談日誌を反映し、今日動かす案件と確認案件を分けて進める。<u>予定は予定、確認は確認、完了は証跡後</u>。'
+  },
+  sanbun: [
+    { key:"今日動かす", yaku:"A前面", items:[
+      'T-601 小林まり子様　7/7 14:00 山下CM来所・本人説明調整 <span class="chu">※「連絡待ち」で止めない</span>',
+      'T-538 ベッド状況　7/6正本 実在97へ更新 <span class="chu">※7/5実在94を直近正本として残さない</span>',
+      'T-605 LIFE国保中央会移行PJ　移行済み／未移行確認',
+      'T-609 PayPay for Business　パスワード設定・初期ログイン確認 <span class="chu">※ID・パスワード・内部秘匿情報は載せない</span>'
+    ]},
+    { key:"今日確認", yaku:"観察・照合", items:[
+      'T-602 伊藤正則様　排便・頻尿・薬剤変更後観察 <span class="chu">※薬剤情報を未確認のままにしない</span>',
+      'T-610 山中文男様　外泊帰苑後、排便・体調確認 <span class="chu">※7/6外泊中として扱わない</span>',
+      'T-600 7/9カンファ準備　処方箋コピー受領済み・薬剤内容確認',
+      'T-579 鈴木登喜江様　7/6投函済みか確認',
+      'T-597 砂田様　7/7 13:00リハ予定'
+    ]},
+    { key:"保持", yaku:"過大評価しない", items:[
+      'T-611 本間範子様　即本入所候補として過大評価しない。候補・照会段階として保持',
+      '予定案件　完了扱いにしない。契約・説明・投函・ログインは証跡確認後に更新'
+    ]}
+  ],
+  // レール：日付から位置自動計算。上下振り分けは自動交互。7月レールのため8/19は保持案件へ分離。
+  rail: {
+    month: 7, days: 31,
+    chu: "※ レールは7月固定日。位置・曜日・上下振り分けは自動計算。8/19のユニ・チャーム研修は保持案件で別管理。",
+    ten: [
+      { d:7,  name:"砂田様リハ／小林様CM来所", em:"13:00／14:00" },
+      { d:9,  name:"カンファレンス", em:"10:00 近藤良雄様・副島チズ子様" },
+      { d:10, name:"バイオシルバー", em:"12:30-13:30 カメラ件デモ機納品" },
+      { d:11, name:"高橋米喜様", em:"入所予定" },
+      { d:13, name:"財部よしみ様", em:"13:00-14:00 本入所契約＋プラン説明" },
+      { d:14, name:"伊達久子様", em:"入所予定" },
+      { d:15, name:"清野利松様", em:"10:00-11:00 プラン説明＋面会" },
+      { d:18, name:"金崎久美子様", em:"10:00-11:00 契約＋プラン説明 ※確定確認必要" },
+      { d:22, name:"誉田美喜江様", em:"13:00-14:00 LS入所" },
+      { d:25, name:"菊地原様／誉田様／小川様", em:"10:00契約＋11:00主治医変更＋13:00外出" },
+      { d:27, name:"石井正俊様", em:"10:00-11:00 本入所契約＋プラン説明" },
+      { d:31, name:"齊川マサエ様", em:"15:00-16:00 契約＋プラン説明" }
+    ]
+  },
+  hoji: [
+    { na:"T-601 小林まり子様", jou:"本日14:00", nani:"山下CM来所。本日、本人説明と調整を動かす。連絡待ちのままにしない。", tsugi:"7/7 14:00", saiyuu:true },
+    { na:"T-538 ベッド状況", jou:"正本更新", nani:"7/6正本 実在97へ更新。7/5実在94を直近正本として残さない。", tsugi:"本日反映" },
+    { na:"T-602 伊藤正則様", jou:"観察", nani:"排便・頻尿・薬剤変更後の観察。薬剤内容を未確認のままにしない。", tsugi:"本日確認" },
+    { na:"T-610 山中文男様", jou:"帰苑後確認", nani:"外泊帰苑後として排便・体調確認。7/6外泊中扱いにしない。", tsugi:"本日確認" },
+    { na:"T-605 LIFE移行PJ", jou:"照合", nani:"国保中央会移行の移行済み／未移行を確認。確認結果だけを残す。", tsugi:"本日" },
+    { na:"T-609 PayPay", jou:"初期確認", nani:"パスワード設定・初期ログイン確認。ID・パスワード・内部秘匿情報はHTMLへ載せない。", tsugi:"本日" },
+    { na:"T-600 7/9カンファ", jou:"準備", nani:"処方箋コピー受領済み。薬剤内容を確認し、カンファ準備へ接続。", tsugi:"7/9前" },
+    { na:"T-579 鈴木登喜江様", jou:"投函確認", nani:"7/6投函済みか確認。投函済みだけで完了扱いにしない。", tsugi:"本日" },
+    { na:"T-597 砂田様", jou:"本日13:00", nani:"7/7 13:00リハ予定。予定は完了扱いにしない。", tsugi:"13:00" },
+    { na:"8/19 ユニ・チャーム", jou:"翌月保持", nani:"12:30-13:30 おむつ立ち合い研修。7月レール外のため保持案件として管理。", tsugi:"8/19" }
+  ],
+  imashime: [
+    '山中文男様を7/6外泊中として扱わない',
+    '7/5実在94を直近正本として残さない。7/6正本 実在97を使う',
+    'T-611 本間範子様を即本入所候補として過大評価しない',
+    '小林まり子様を「山下CM連絡待ち」のままにしない',
+    '伊藤正則様の薬剤情報を未確認のままにしない',
+    '予定を完了扱いしない',
+    '既存monthAvg 90.6％を月平均稼働率として扱わない。月平均稼働率は有効日平均90.3％を使う（主表示はoccupancy／ベッド管理表）',
+    'パスワード、ID、内部秘匿情報をHTMLに載せない'
+  ],
+  musubi: '7/7は、朝いちで小林まり子様・ベッド正本・LIFE・PayPayを前へ出す。確認系は伊藤様、山中様、7/9カンファ、鈴木登喜江様、砂田様を落とさない。<b>今日の勝ち筋は「進めた」ではなく「確認済みとして残せる」こと</b>。'
+};
+
+// ══════════════ レンダラー（変更不要） ══════════════
+function esc(s){return String(s??'')}
+function render(){
+  const D=DAILY_DATA;
+  const dt=new Date(D.date+'T00:00:00');
+  const wds=['日','月','火','水','木','金','土'];
+  const yobi=wds[dt.getDay()];
+  const hi=`${dt.getMonth()+1}.${dt.getDate()}`;
+
+  let h=`<div class="ban-head"><span class="hi">${hi}</span><span class="yobi">${yobi}</span><span class="dai">asami OS 朝盤｜${esc(D.gou)}</span></div>`;
+  h+=`<p class="unten"><b>本日の運転</b>${D.unten.mode}。${D.unten.bun}</p>`;
+
+  h+=`<h2>今日の三分類<small>再起動する・接点だけ置く・保持のまま</small></h2><div class="sanbun">`;
+  D.sanbun.forEach(s=>{
+    h+=`<div class="sanbun-row"><div class="sanbun-key">${esc(s.key)}<span class="yaku">${esc(s.yaku)}</span></div><div class="sanbun-body"><ul>${s.items.map(i=>`<li>${i}</li>`).join('')}</ul></div></div>`;
+  });
+  h+=`</div>`;
+
+  // ── 固定日レール：位置は日付から自動計算・上下は自動交互 ──
+  const R=D.rail;
+  const pos=d=>Math.min(97,Math.max(1,(d-1)/(R.days-1)*96+1)).toFixed(1);
+  const today=dt.getDate();
+  h+=`<h2>${R.month}月の固定日レール<small>ここを外さなければ${R.month}月は崩れない</small></h2><div class="rail">`;
+  h+=`<span class="rail-tick kyou" style="left:${pos(today)}%"></span><span class="rail-hi" style="left:${pos(today)}%"><span class="d">${today}</span><span class="w">${yobi}・今日</span></span>`;
+  R.ten.forEach((t,i)=>{
+    const w=wds[new Date(dt.getFullYear(),R.month-1,t.d).getDay()];
+    const shita=i%2===1?' shita2':'';
+    h+=`<span class="rail-tick" style="left:${pos(t.d)}%"></span>`;
+    h+=`<span class="rail-name${shita}" style="left:${pos(t.d)}%"><b>${t.d}</b><small style="color:var(--nezu)">${w}</small> ${esc(t.name)}${t.em?`<em>${esc(t.em)}</em>`:''}</span>`;
+  });
+  h+=`</div><p class="rail-chu">${esc(R.chu)}</p>`;
+
+  h+=`<h2>保持案件<small>決着不要。「担当・次の確認・未確定点」が見えていれば保持成立</small></h2>`;
+  h+=`<table class="hoji"><thead><tr><th>案件</th><th>状態</th><th>いま何が止まっているか</th><th>次の確認</th></tr></thead><tbody>`;
+  D.hoji.forEach(r=>{
+    h+=`<tr${r.saiyuu?' class="saiyuu"':''}><td class="na">${esc(r.na)}</td><td class="jou">${esc(r.jou)}</td><td>${esc(r.nani)}</td><td class="tsugi">${esc(r.tsugi)}</td></tr>`;
+  });
+  h+=`</tbody></table>`;
+
+  h+=`<h2>今日の禁じ手</h2><div class="imashime"><ul>${D.imashime.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`;
+  h+=`<div class="musubi"><b>結び。</b>${D.musubi}</div>`;
+
+  // 整合行：件数の自己申告（無音の欠落防止）
+  h+=`<p class="seigou">整合：三分類 ${D.sanbun.reduce((a,s)=>a+s.items.length,0)}項目／レール ${R.ten.length}点／保持 ${D.hoji.length}件／禁じ手 ${D.imashime.length}条　※画面表示と一致していることを発行前に目視</p>`;
+
+  document.getElementById('app').innerHTML=h;
+}
+render();
+</script>
+</body>
+</html>
