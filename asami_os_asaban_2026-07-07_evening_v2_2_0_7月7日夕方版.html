@@ -43,12 +43,20 @@ h2 small{font-weight:400;color:var(--nezu);font-size:11px;margin-left:10px}
 .rail-hi{position:absolute;top:-46px;transform:translateX(-50%);text-align:center;font-feature-settings:"tnum";white-space:nowrap}
 .rail-hi .d{font-size:16px;font-weight:800;color:var(--shu);display:block;line-height:1.2}
 .rail-hi .w{font-size:10px;color:var(--nezu)}
-.rail-name{position:absolute;top:20px;transform:translateX(-50%);font-size:11px;text-align:center;line-height:1.5;white-space:nowrap}
-.rail-name b{color:var(--ai)}
-.rail-name em{font-style:normal;display:block;color:var(--nezu);font-size:10px}
-.rail-name.shita2{top:62px}
-.rail-name.shita2::before{content:"";position:absolute;left:50%;top:-40px;width:1px;height:38px;background:var(--usunezu)}
-.rail-chu{font-size:11px;color:var(--nezu);margin-top:-78px;padding-left:8px}
+.rail-conn{position:absolute;top:0;width:1px;background:var(--usunezu);z-index:1}
+.rail-name{position:absolute;box-sizing:border-box;width:98px;padding:3px 5px;background:#fff;border:1px solid var(--usunezu);border-radius:6px;font-size:10.5px;line-height:1.3;text-align:center;box-shadow:0 1px 2px rgba(38,38,43,.06);z-index:2}
+.rail-name .hd{white-space:nowrap}
+.rail-name b{color:var(--shu);font-size:12px;font-weight:800}
+.rail-name .wd{color:var(--nezu);font-size:9px;margin-left:2px}
+.rail-name .nm{display:block;margin-top:1px;color:var(--ai);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-list{margin:6px 8px 0;border-top:1px solid var(--usunezu)}
+.rail-li{display:grid;grid-template-columns:66px 1fr;gap:8px;padding:6px 4px;border-bottom:1px solid var(--usunezu);font-size:12px}
+.rail-li .rd{font-weight:800;color:var(--shu);font-feature-settings:"tnum"}
+.rail-li .rd i{font-style:normal;color:var(--nezu);font-size:10px;margin-left:3px}
+.rail-li .rn b{color:var(--ai)}
+.rail-li .re{display:block;color:var(--nezu);font-size:11px;margin-top:2px}
+.rail-chu{font-size:11px;color:var(--nezu);margin-top:8px;padding-left:8px}
+@media(max-width:640px){.rail-name{width:74px;font-size:9.5px}.rail-name b{font-size:11px}}
 table.hoji{width:100%;border-collapse:collapse;font-size:13px}
 table.hoji th{font-size:11px;font-weight:700;color:var(--nezu);text-align:left;border-bottom:1px solid var(--sumi);padding:4px 8px}
 table.hoji td{border-bottom:1px solid var(--usunezu);padding:9px 8px;vertical-align:top}
@@ -166,19 +174,46 @@ function render(){
   });
   h+=`</div>`;
 
-  // ── 固定日レール：位置は日付から自動計算・上下は自動交互 ──
+  // ── 固定日レール：位置=日付から自動計算。密集は貪欲法で多レーン化し、文字の重なりを回避 ──
   const R=D.rail;
-  const pos=d=>Math.min(97,Math.max(1,(d-1)/(R.days-1)*96+1)).toFixed(1);
+  // チップは中央寄せ(translateX -50%)。端で見切れないよう位置を5〜93%に収める（ティックも同位置で整合）
+  const pos=d=>Math.min(93,Math.max(5,(d-1)/(R.days-1)*88+5));
   const today=dt.getDate();
-  h+=`<h2>${R.month}月の固定日レール<small>ここを外さなければ${R.month}月は崩れない</small></h2><div class="rail">`;
-  h+=`<span class="rail-tick kyou" style="left:${pos(today)}%"></span><span class="rail-hi" style="left:${pos(today)}%"><span class="d">${today}</span><span class="w">${yobi}・今日</span></span>`;
-  R.ten.forEach((t,i)=>{
-    const w=wds[new Date(dt.getFullYear(),R.month-1,t.d).getDay()];
-    const shita=i%2===1?' shita2':'';
-    h+=`<span class="rail-tick" style="left:${pos(t.d)}%"></span>`;
-    h+=`<span class="rail-name${shita}" style="left:${pos(t.d)}%"><b>${t.d}</b><small style="color:var(--nezu)">${w}</small> ${esc(t.name)}${t.em?`<em>${esc(t.em)}</em>`:''}</span>`;
+  const wdOf=d=>wds[new Date(dt.getFullYear(),R.month-1,d).getDay()];
+  // レーン割当：日付順に、同一レーンでチップが重ならない最下段へ（貪欲法）
+  const halfPct=7.0, gap=1.4, laneEnd=[];
+  const placed=R.ten.slice().sort((a,b)=>a.d-b.d).map(t=>{
+    const x=pos(t.d), left=x-halfPct, right=x+halfPct;
+    let lane=0; while(lane<laneEnd.length && left<laneEnd[lane]+gap) lane++;
+    laneEnd[lane]=right;
+    return {t,x,lane};
   });
-  h+=`</div><p class="rail-chu">${esc(R.chu)}</p>`;
+  const lanes=Math.max(1,laneEnd.length);
+  const baseTop=18, laneStep=44, chipH=34;
+  const railBottom=baseTop+(lanes-1)*laneStep+chipH+8;
+  h+=`<h2>${R.month}月の固定日レール<small>ここを外さなければ${R.month}月は崩れない</small></h2>`;
+  h+=`<div class="rail" style="margin-bottom:${railBottom}px">`;
+  h+=`<span class="rail-tick kyou" style="left:${pos(today).toFixed(1)}%"></span><span class="rail-hi" style="left:${pos(today).toFixed(1)}%"><span class="d">${today}</span><span class="w">${yobi}・今日</span></span>`;
+  // 先にティック＋コネクタ（チップの背面）
+  placed.forEach(({x,lane})=>{
+    const top=baseTop+lane*laneStep;
+    h+=`<span class="rail-tick" style="left:${x.toFixed(1)}%"></span>`;
+    h+=`<span class="rail-conn" style="left:${x.toFixed(1)}%;height:${top}px"></span>`;
+  });
+  // 次にチップ（前面・白背景で重なりを隠す）
+  placed.forEach(({t,x,lane})=>{
+    const w=wdOf(t.d), top=baseTop+lane*laneStep;
+    h+=`<span class="rail-name" style="left:${x.toFixed(1)}%;top:${top}px;transform:translateX(-50%)"><span class="hd"><b>${t.d}</b><span class="wd">${w}</span></span><span class="nm">${esc(t.name)}</span></span>`;
+  });
+  h+=`</div>`;
+  // 日付順の予定明細（レール上で省略した詳細はここで確実に読む）
+  h+=`<div class="rail-list">`;
+  R.ten.slice().sort((a,b)=>a.d-b.d).forEach(t=>{
+    const w=wdOf(t.d);
+    h+=`<div class="rail-li"><span class="rd">${R.month}/${t.d}<i>(${w})</i></span><div><span class="rn"><b>${esc(t.name)}</b></span>${t.em?`<span class="re">${esc(t.em)}</span>`:''}</div></div>`;
+  });
+  h+=`</div>`;
+  h+=`<p class="rail-chu">${esc(R.chu)}</p>`;
 
   h+=`<h2>保持案件<small>決着不要。「担当・次の確認・未確定点」が見えていれば保持成立</small></h2>`;
   h+=`<table class="hoji"><thead><tr><th>案件</th><th>状態</th><th>いま何が止まっているか</th><th>次の確認</th></tr></thead><tbody>`;
