@@ -4149,18 +4149,23 @@ const cap = D.capacity;
                         .map(d=>d.occupied).filter(v=>Number.isFinite(v)&&v!==0);
   const mvAvg = mvDays.length ? mvDays.reduce((a,b)=>a+b,0)/mvDays.length : null;
   const mvRate = mvAvg!=null ? mvAvg/cap.total*100 : null;
+  /* 6月確定平均／7月現時点平均（7/1〜最新確定日）を分けて算出 */
+  const spanStat=(from,to)=>{const a=zenDays.filter(d=>{const nd=normDate(d.date);return nd>=from&&nd<=to;}).map(d=>({nd:normDate(d.date),o:d.occupied})).filter(x=>Number.isFinite(x.o)&&x.o!==0);if(!a.length)return{days:0,avg:null,rate:null,last:null};const s=a.reduce((p,q)=>p+q.o,0);return{days:a.length,avg:s/a.length,rate:s/a.length/cap.total*100,last:a[a.length-1].nd};};
+  const junS=spanStat("2026-06-01","2026-06-30");
+  const julS=spanStat("2026-07-01","2026-07-31");
+  const mdS=d=>d?(Number(d.slice(5,7))+"/"+Number(d.slice(8,10))):"—";
   const el = document.getElementById('kpi-strip');
   el.innerHTML = `
   <div class="kpi">
     <span class="kpi-label">実在稼働（外泊・入院控除後）</span>
     <span class="kpi-main"><span class="kpi-val num">${latest.occupied}</span><span class="kpi-den num">/ ${cap.total}床</span>
       <span class="kpi-val num" style="font-size:17px;margin-left:6px">${pct(latest.occupied,cap.total)}<small style="font-size:10px">%</small></span></span>
-    <span class="kpi-sub">${S.avgMonthLabel||''}平均 <b class="num">${avg!=null?avg.toFixed(1):'—'}名（${avg!=null?pct(avg,cap.total):'—'}%）</b>｜日次実績${monthDays.length}日平均</span>
+    <span class="kpi-sub">直近正本 <b class="num">${mdS(julS.last)||''}</b>｜7月日次実績で更新</span>
   </div>
-  <div class="kpi">
-    <span class="kpi-label">月平均稼働率（有効日平均）</span>
-    <span class="kpi-main"><span class="kpi-val num">${mvRate!=null?mvRate.toFixed(1):'—'}</span><span class="kpi-den num">％</span></span>
-    <span class="kpi-sub">有効日平均実在 <b class="num">${mvAvg!=null?mvAvg.toFixed(1):'—'}名</b>／有効 <b class="num">${mvDays.length}日</b></span>
+  <div class="kpi kpi-accent-h">
+    <span class="kpi-label">7月 現時点稼働率</span>
+    <span class="kpi-main"><span class="kpi-val num">${julS.rate!=null?julS.rate.toFixed(1):'—'}</span><span class="kpi-den num">％</span></span>
+    <span class="kpi-sub">平均実在 <b class="num">${julS.avg!=null?julS.avg.toFixed(1):'—'}名</b>／7/1〜${mdS(julS.last)}・<b class="num">${julS.days}日</b>｜6月確定 <b class="num">${junS.rate!=null?junS.rate.toFixed(1):'—'}%</b></span>
   </div>
   <div class="kpi kpi-accent-h">
     <span class="kpi-label">本入所 在籍</span>
@@ -4402,7 +4407,7 @@ const cap = D.capacity;
   const jGapTxt = jGap==null ? '―' : (jGap>0 ? `不足${jGap.toFixed(1)}名` : `余裕+${(-jGap).toFixed(1)}名`);
   document.getElementById('foot1').innerHTML = `
     <div class="f-col"><b>算定式</b>　実在 ＝ 本入 ＋ 短期 − 外泊 − 入院。稼働率は実在数／全体${cap.total}床で算定。</div>
-    <div class="f-col"><b>月平均稼働率</b>　${esc(mac1.ratePct)}％（有効日平均実在${esc(mac1.averageOccupied)}名／${cap.total}床）。算出期間は2026/06/01〜2026/07/06、有効${esc(mac1.validDays)}日。0表示・欠損扱いの日は除外。既存monthAvg 90.6％は96名基準の単日換算値であり、月平均稼働率としては使用しない。</div>
+    <div class="f-col"><b>月平均稼働率（通期・参考）</b>　最初に見る数字は集計帯の「7月 現時点稼働率」。通期6/1〜7/6は${esc(mac1.ratePct)}％（有効日平均実在${esc(mac1.averageOccupied)}名／${cap.total}床・有効${esc(mac1.validDays)}日、0表示・欠損日は除外）。既存monthAvg 90.6％は96名基準の単日換算値であり、月平均稼働率としては使用しない。</div>
     <div class="f-col"><b>7月 目標稼働率 ${jt.ratePct.toFixed(1)}％</b>　7月実績${jDone}日 平均${jAvg!=null?jAvg.toFixed(1):'―'}名（${jAvg!=null?pct(jAvg,cap.total):'―'}％）。残り${jRem}日は目標達成に<b>平均${jRemAvg!=null?jRemAvg.toFixed(1):'―'}名（${jRemAvg!=null?pct(jRemAvg,cap.total):'―'}％）</b>で維持が必要。直近実在${latest.occupied}名との差 ${jGapTxt}。7/7以降は予定を先取りしない見込み値。</div>
     <div class="f-col"><b>数値の取り扱い</b>　階別値は参考値とし、全棟表示値を正とする。予定案件（退院・入所・切替）は実績確認後に反映し、先取りしない。</div>
     <div class="f-col internal"><b>データ品質（内部）</b>　${esc((D.meta.basis||'').slice(0,110))}</div>`;

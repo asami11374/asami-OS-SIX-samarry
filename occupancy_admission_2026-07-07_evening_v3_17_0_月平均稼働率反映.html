@@ -84,7 +84,7 @@ h1{font-size:24px;letter-spacing:0}.meta,.note{font-size:12px;color:var(--muted)
     <h2>7月 稼働率の見込み（目標 <span id="paceTargetLabel"></span>）</h2>
     <div class="panel-body">
       <div class="chart-box svg-box" id="paceChart"></div>
-      <p class="panel-note">6月＝確定、7/1〜7/6＝実績（青実線）、7/7〜7/31＝目標達成に必要な平均ペース（橙破線・見込み）。破線は予定・実績ではなく目標到達に要する水準。予定を実績に先取りしない。</p>
+      <p class="panel-note"><b>青の太線＝7月の日次実績</b>（進行中。日々の確定追加で上下する）。薄い補助線は参考：<span style="color:#0f766e">目標92%</span>／<span style="color:#b45309">必要ペース（見込み・破線）</span>／<span style="color:#94a3b8">6月確定平均</span>。補助線は目標到達に要する水準であり、実績・予定ではない（予定を実績に先取りしない）。</p>
     </div>
   </div>
   <div class="panel">
@@ -3718,13 +3718,28 @@ function recalcMonthAvg(from, to){
 const monthCalc = recalcMonthAvg("2026-06-01", "2026-07-06") || OCCUPANCY_DATA.monthAvgCalculated;
 // 算出結果をメタへ反映（ドキュメントとして保持）
 OCCUPANCY_DATA.monthAvgCalculated = Object.assign({ label: "月平均稼働率（有効日平均）" }, OCCUPANCY_DATA.monthAvgCalculated, monthCalc);
+
+// 期間別の稼働率統計（実データ再計算・0/欠損日除外）。6月確定／7月現時点／通期を分けて扱う。
+function periodStat(from, to){
+  const rowOcc = r => Number.isFinite(r.occupiedOverride) ? r.occupiedOverride : sum(r.admit) + sum(r.short) - sum(r.leave) - sum(r.hospital);
+  const rs = totalRows
+    .map(r => ({ date: String(r.date).replace(/\//g,"-"), occ: rowOcc(r) }))
+    .filter(x => x.date >= from && x.date <= to && Number.isFinite(x.occ) && x.occ !== 0);
+  if(!rs.length) return { days:0, avg:null, ratePct:null, first:null, last:null };
+  const s = rs.reduce((a,b)=>a+b.occ, 0), avg = s/rs.length;
+  return { days: rs.length, sum: s, avg: Number(avg.toFixed(1)), ratePct: Number((avg/cap.total*100).toFixed(1)), first: rs[0].date, last: rs[rs.length-1].date };
+}
+const mdShort = d => d ? (Number(d.slice(5,7)) + "/" + Number(d.slice(8,10))) : "—";
+const junStat = periodStat("2026-06-01", "2026-06-30");   // 6月確定平均
+const julStat = periodStat("2026-07-01", "2026-07-31");   // 7月現時点（7/1〜最新確定日）
+
 document.getElementById("kpiView").innerHTML = [
+  {label:"7月 現時点稼働率", value:`${julStat.ratePct!=null?julStat.ratePct:"—"}％`, sub:`平均実在${julStat.avg!=null?julStat.avg:"—"}名／7/1〜${mdShort(julStat.last)}・${julStat.days}日／最新確定${mdShort(julStat.last)}`, cls:"good"},
+  {label:"6月 確定平均", value:`${junStat.ratePct!=null?junStat.ratePct:"—"}％`, sub:`平均実在${junStat.avg!=null?junStat.avg:"—"}名／${junStat.days}日（確定）`, cls:""},
   {label:"本入96床まで", value:`不足${honnyu96Gap}名`, sub:`本入${honnyu}/96床`, cls:"alert"},
   {label:"全体106床まで", value:`あと${total106Gap}床`, sub:`実在${latestOccupied}/106床`, cls:"alert"},
-  {label:"月平均稼働率", value:`${monthCalc.ratePct}％`, sub:`有効日平均実在${monthCalc.averageOccupied}名／有効${monthCalc.validDays}日`, cls:""},
-  {label:"空床内訳", value:`${physicalVacancy}床`, sub:`完全空床${completeVacancy}床＋入院帰苑待ち${hospital}床`, cls:""},
   {label:"ショート", value:`${short}名`, sub:`計画${budget.short}名・空床活用で補完`, cls:"good"},
-  {label:"総在籍", value:`${enrolled}名`, sub:`入院${hospital}名を含む管理母数`, cls:""}
+  {label:"空床内訳", value:`${physicalVacancy}床`, sub:`完全空床${completeVacancy}床＋入院帰苑待ち${hospital}床`, cls:""}
 ].map(k => `<div class="kpi ${k.cls}"><small>${esc(k.label)}</small><b>${esc(k.value)}</b><span>${esc(k.sub)}</span></div>`).join("");
 
 document.getElementById("decisionText").textContent = OCCUPANCY_DATA.notes.decision;
@@ -3776,7 +3791,7 @@ document.getElementById("notesView").innerHTML = [
   ["履歴保持", "7/5実在94および7/3実在95は履歴として保持するが、直近正本・稼働率トレンド・目標vs実績には使用しない。"],
   ["主集計", `本入${cap.honnyu}床までは不足${honnyu96Gap}名。全体${targets.total_capacity}床までは不足${total106Gap}床。予算${targets.honnyu_budget_reference}名は参考値。`],
   ["空床内訳", `入院${hospital}名・外泊${sum(latest.leave)}名・完全空床・短期充填可能床を分けて確認。`],
-  ["月平均稼働率", `月平均稼働率は、有効日平均実在${monthCalc.averageOccupied}名 ÷ ${monthCalc.capacity}床で算出し${monthCalc.ratePct}％。算出期間は2026/06/01〜2026/07/06、有効${monthCalc.validDays}日。0表示・欠損扱いの日は除外。OCCUPANCY_DATA.daysから実データで再計算した値。直近7/6正本は実在${latestOccupied}名で、有効日平均を${(latestOccupied - monthCalc.averageOccupied).toFixed(1)}名上回る。既存monthAvg 90.6％は96名基準の単日換算値であり、月平均稼働率としては使用しない。`]
+  ["月平均稼働率（6月確定／7月現時点）", `最初に見る数字は「7月 現時点稼働率」。7/1〜${mdShort(julStat.last)}の${julStat.days}日で平均実在${julStat.avg}名＝${julStat.ratePct}％（最新確定${mdShort(julStat.last)}）。7月は進行中で、日々の実績追加で上下する。6月確定平均は${junStat.days}日で${junStat.avg}名＝${junStat.ratePct}％。通期6/1〜7/6は${monthCalc.averageOccupied}名＝${monthCalc.ratePct}％（参考）。いずれもOCCUPANCY_DATA.daysから実データ再計算・0/欠損日除外。既存monthAvg 90.6％は96名基準の単日換算値であり、月平均稼働率としては使用しない。`]
 ].map(([h,b])=>`<div class="note-card"><b>${esc(h)}</b>${esc(b)}</div>`).join("");
 
 const sumRowOccupied = r =>
@@ -3854,43 +3869,46 @@ function dayIndexFrom0601(dateStr){
   return (m===6 ? d-1 : 30 + (d-1));
 }
 
+// 7月に焦点。日々の実績（進行中で上下）を主役に、目標・必要ペース・6月確定平均は補助線（薄色・破線）。
 function paceChartSvg(pace){
-  const w=560, h=250, padL=34, padR=16, padT=26, padB=30;
-  const spanDays=60; // 6/1(0)〜7/31(60)
-  const yLo=85, yHi=100;
-  const X = idx => padL + idx/spanDays*(w-padL-padR);
+  const w=560, h=250, padL=32, padR=54, padT=28, padB=30;
+  const capT = cap.total;
+  const days = 31; // 7/1(0)〜7/31(30)
+  const jul = totalRows
+    .map(r => ({ date:String(r.date).replace(/\//g,"-"), occ: sumRowOccupied(r) }))
+    .filter(x => x.date>="2026-07-01" && x.date<="2026-07-31" && Number.isFinite(x.occ) && x.occ!==0)
+    .map(x => ({ idx: Number(x.date.slice(8,10))-1, rate: x.occ/capT*100, occ:x.occ, date:x.date }));
+  const auxRates = [pace.targetRatePct, pace.remainRatePct, junStat.ratePct].filter(v=>Number.isFinite(v));
+  const allRates = [...jul.map(p=>p.rate), ...auxRates];
+  let yLo = Math.floor(Math.min(...allRates) - 1), yHi = Math.ceil(Math.max(...allRates) + 1);
+  yLo = Math.min(yLo, 88); yHi = Math.max(yHi, 93);
+  const X = idx => padL + idx/(days-1)*(w-padL-padR);
   const Y = rate => (h-padB) - (rate-yLo)/(yHi-yLo)*((h-padB)-padT);
-  const actual = totalRows
-    .map(r => ({ idx: dayIndexFrom0601(r.date), rate: sumRowOccupied(r)/cap.total*100, date:String(r.date).replace(/\//g,"-") }))
-    .filter(p => Number.isFinite(p.rate));
-  const actualPts = actual.map(p=>`${X(p.idx).toFixed(1)},${Y(p.rate).toFixed(1)}`).join(" ");
-  const last = actual[actual.length-1];
-  const tY = Y(pace.targetRatePct);
-  const jul1X = X(30);
-  // 目標線・グリッド
-  const grid = [85,90,95,100].map(v=>`<line x1="${padL}" y1="${Y(v)}" x2="${w-padR}" y2="${Y(v)}" stroke="#eef2f7"/><text x="${padL-4}" y="${Y(v)+3}" text-anchor="end" font-size="9" fill="#94a3b8">${v}</text>`).join("");
-  // 必要ペース破線（見込み）: 直近実績点→7/7で必要水準→7/31まで平坦
+  const last = jul[jul.length-1];
+  const gridVals = []; for(let v=Math.ceil(yLo/2)*2; v<=yHi; v+=2) gridVals.push(v);
+  const grid = gridVals.map(v=>`<line x1="${padL}" y1="${Y(v).toFixed(1)}" x2="${w-padR}" y2="${Y(v).toFixed(1)}" stroke="#f1f5f9"/><text x="${padL-4}" y="${(Y(v)+3).toFixed(1)}" text-anchor="end" font-size="9" fill="#cbd5e1">${v}</text>`).join("");
+  // --- 補助線（薄色）---
+  const auxJun = junStat.ratePct!=null ? `<line x1="${padL}" y1="${Y(junStat.ratePct).toFixed(1)}" x2="${w-padR}" y2="${Y(junStat.ratePct).toFixed(1)}" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="1 3"/><text x="${w-padR+3}" y="${(Y(junStat.ratePct)+3).toFixed(1)}" font-size="9" fill="#94a3b8">6月確定 ${junStat.ratePct}%</text>` : "";
+  const auxTarget = `<line x1="${padL}" y1="${Y(pace.targetRatePct).toFixed(1)}" x2="${w-padR}" y2="${Y(pace.targetRatePct).toFixed(1)}" stroke="#5eead4" stroke-width="1.2" stroke-dasharray="2 3"/><text x="${w-padR+3}" y="${(Y(pace.targetRatePct)+3).toFixed(1)}" font-size="9" fill="#0f766e">目標 ${pace.targetRatePct.toFixed(1)}%</text>`;
+  // 必要ペース（見込み・薄橙破線）: 直近実績→7/7で必要水準→7/31平坦
   let proj = "";
   if(pace.remainRatePct!=null && last){
-    const pRate = pace.remainRatePct;
-    const startX = last.idx>=30 ? X(last.idx) : X(30);
-    const startY = last.idx>=30 ? Y(last.rate) : tY;
-    proj = `<polyline points="${startX.toFixed(1)},${startY.toFixed(1)} ${X(31).toFixed(1)},${Y(pRate).toFixed(1)} ${X(60).toFixed(1)},${Y(pRate).toFixed(1)}" fill="none" stroke="#d97706" stroke-width="3" stroke-dasharray="7 4"/>
-    <circle cx="${X(60).toFixed(1)}" cy="${Y(pRate).toFixed(1)}" r="3.5" fill="#d97706"/>
-    <text x="${X(60).toFixed(1)}" y="${(Y(pRate)-7).toFixed(1)}" text-anchor="end" font-size="10" font-weight="700" fill="#b45309">必要 ${pRate.toFixed(1)}%</text>`;
+    const pR = pace.remainRatePct, sX = X(last.idx), sY = Y(last.rate);
+    proj = `<polyline points="${sX.toFixed(1)},${sY.toFixed(1)} ${X(last.idx+1).toFixed(1)},${Y(pR).toFixed(1)} ${X(30).toFixed(1)},${Y(pR).toFixed(1)}" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.85"/><text x="${w-padR+3}" y="${(Y(pR)+3).toFixed(1)}" font-size="9" fill="#b45309">必要 ${pR.toFixed(1)}%</text>`;
   }
-  const ticks = [[0,"6/1"],[14,"6/15"],[30,"7/1"],[44,"7/15"],[60,"7/31"]];
-  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" role="img" aria-label="7月稼働率の見込み">
+  // --- 主役：7月日次実績（青太線＋マーカー）---
+  const actualPts = jul.map(p=>`${X(p.idx).toFixed(1)},${Y(p.rate).toFixed(1)}`).join(" ");
+  const markers = jul.map(p=>`<circle cx="${X(p.idx).toFixed(1)}" cy="${Y(p.rate).toFixed(1)}" r="3.4" fill="#2563eb"/>`).join("");
+  const lastLabel = last ? `<circle cx="${X(last.idx).toFixed(1)}" cy="${Y(last.rate).toFixed(1)}" r="5" fill="none" stroke="#1d4ed8" stroke-width="2"/><text x="${X(last.idx).toFixed(1)}" y="${(Y(last.rate)-9).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#1d4ed8">最新 ${last.rate.toFixed(1)}%</text>` : "";
+  const ticks = [[0,"7/1"],[6,"7/7"],[14,"7/15"],[22,"7/23"],[30,"7/31"]];
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" role="img" aria-label="7月の稼働率（進行中）">
     ${grid}
-    <line x1="${jul1X.toFixed(1)}" y1="${padT}" x2="${jul1X.toFixed(1)}" y2="${h-padB}" stroke="#cbd5e1" stroke-dasharray="3 3"/>
-    <text x="${(jul1X+3).toFixed(1)}" y="${padT+9}" font-size="9" fill="#94a3b8">7月</text>
-    <line x1="${padL}" y1="${tY.toFixed(1)}" x2="${w-padR}" y2="${tY.toFixed(1)}" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="2 3"/>
-    <text x="${w-padR}" y="${(tY-5).toFixed(1)}" text-anchor="end" font-size="10" font-weight="700" fill="#0f766e">目標 ${pace.targetRatePct.toFixed(1)}%</text>
-    <polyline points="${actualPts}" fill="none" stroke="#2563eb" stroke-width="3"/>
-    ${actual.filter(p=>p.idx>=30).map(p=>`<circle cx="${X(p.idx).toFixed(1)}" cy="${Y(p.rate).toFixed(1)}" r="3" fill="#2563eb"/>`).join("")}
-    ${proj}
+    ${auxJun}${auxTarget}${proj}
+    <polyline points="${actualPts}" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linejoin="round"/>
+    ${markers}${lastLabel}
+    <line x1="${padL}" y1="${h-padB}" x2="${w-padR}" y2="${h-padB}" stroke="#cbd5e1"/>
     ${ticks.map(([i,l])=>`<line x1="${X(i).toFixed(1)}" y1="${h-padB}" x2="${X(i).toFixed(1)}" y2="${h-padB+4}" stroke="#94a3b8"/><text x="${X(i).toFixed(1)}" y="${h-padB+15}" text-anchor="middle" font-size="10" fill="#64748b">${l}</text>`).join("")}
-    <text x="${padL}" y="18" font-size="12" font-weight="700" fill="#111827">7月 稼働率の見込み（実績→必要ペース）</text>
+    <text x="${padL}" y="18" font-size="12" font-weight="700" fill="#111827">7月の稼働率（進行中・青=日次実績）</text>
   </svg>`;
 }
 
@@ -3908,6 +3926,10 @@ function paceChartSvg(pace){
   const gapTxt = pace.gap==null ? "―" : (pace.gap>0 ? `不足${pace.gap.toFixed(1)}名` : `余裕+${(-pace.gap).toFixed(1)}名`);
   const pv = document.getElementById("paceView");
   if(pv) pv.innerHTML = `
+    <div class="note-card" style="border-left:4px solid #2563eb"><b>いま何％か（区分）</b>
+      <span style="display:block;margin-top:4px">▶ <b>7月 現時点 ${julStat.ratePct}％</b>（平均${julStat.avg}名／7/1〜${mdShort(julStat.last)}・${julStat.days}日・最新${mdShort(julStat.last)}）</span>
+      <span style="display:block">・6月 確定平均 ${junStat.ratePct}％（${junStat.avg}名／${junStat.days}日）</span>
+      <span style="display:block">・通期 6/1〜7/6 ${monthCalc.ratePct}％（参考）</span></div>
     <div class="note-card"><b>7月 目標稼働率 ${pace.targetRatePct.toFixed(1)}％（平均${pace.targetAvg.toFixed(1)}名／${cap.total}床）</b>
       7月単月の維持目標。予算96.7％は7月では残り平均104名級が必要で事実上到達不可のため、現実的維持目標として92.0％を採用。</div>
     <div class="note-card"><b>ここまでの7月実績（${pace.doneDays}日）</b>
