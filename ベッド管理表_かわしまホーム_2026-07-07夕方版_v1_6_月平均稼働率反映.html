@@ -274,6 +274,13 @@ const OCCUPANCY_DATA = {
                      "method":  "scope=全体、実在数0・欠損日を除外し、日別実在数平均÷106床で算出。表示値は日別実績から実行時に再計算する。",
                      "note":  "既存monthAvg 90.6％は96名基準の単日換算値のため、月平均稼働率としては使用しない。有効日平均は実データ再計算で95.8名／90.3％（有効36日）。"
                  },
+    "julyTarget":  {
+                     "label":  "7月 目標稼働率",
+                     "ratePct":  92.0,
+                     "capacity":  106,
+                     "monthDays":  31,
+                     "note":  "7月単月の月平均稼働率の維持目標。85/95等へ変更可。予算96.7％は7月では残り平均104名級が必要で事実上到達不可のため、現実的維持目標として92.0％を採用。7/7以降は予定を実績に先取りしない。"
+                 },
     "days":  [
                  {
                      "date":  "2026-06-01",
@@ -4384,9 +4391,19 @@ const cap = D.capacity;
 /* ---- フッタ ---- */
 (function(){
   const mac1 = D.monthAvgCalculated || {};
+  // 7月 目標稼働率の逆算（簡易版）: 7月実績累計から必要残ペースを算出
+  const jt = D.julyTarget || { ratePct:92.0, monthDays:31 };
+  const julB = zenDays.filter(d=>normDate(d.date).startsWith("2026-07")).map(d=>d.occupied).filter(v=>Number.isFinite(v)&&v!==0);
+  const jDone = julB.length, jSum = julB.reduce((a,b)=>a+b,0), jAvg = jDone? jSum/jDone : null;
+  const jMon = jt.monthDays||31, jRem = Math.max(0, jMon-jDone);
+  const jTgtAvg = jt.ratePct/100*cap.total;
+  const jRemAvg = jRem>0 ? (jTgtAvg*jMon - jSum)/jRem : null;
+  const jGap = jRemAvg!=null ? jRemAvg - latest.occupied : null;
+  const jGapTxt = jGap==null ? '―' : (jGap>0 ? `不足${jGap.toFixed(1)}名` : `余裕+${(-jGap).toFixed(1)}名`);
   document.getElementById('foot1').innerHTML = `
     <div class="f-col"><b>算定式</b>　実在 ＝ 本入 ＋ 短期 − 外泊 − 入院。稼働率は実在数／全体${cap.total}床で算定。</div>
     <div class="f-col"><b>月平均稼働率</b>　${esc(mac1.ratePct)}％（有効日平均実在${esc(mac1.averageOccupied)}名／${cap.total}床）。算出期間は2026/06/01〜2026/07/06、有効${esc(mac1.validDays)}日。0表示・欠損扱いの日は除外。既存monthAvg 90.6％は96名基準の単日換算値であり、月平均稼働率としては使用しない。</div>
+    <div class="f-col"><b>7月 目標稼働率 ${jt.ratePct.toFixed(1)}％</b>　7月実績${jDone}日 平均${jAvg!=null?jAvg.toFixed(1):'―'}名（${jAvg!=null?pct(jAvg,cap.total):'―'}％）。残り${jRem}日は目標達成に<b>平均${jRemAvg!=null?jRemAvg.toFixed(1):'―'}名（${jRemAvg!=null?pct(jRemAvg,cap.total):'―'}％）</b>で維持が必要。直近実在${latest.occupied}名との差 ${jGapTxt}。7/7以降は予定を先取りしない見込み値。</div>
     <div class="f-col"><b>数値の取り扱い</b>　階別値は参考値とし、全棟表示値を正とする。予定案件（退院・入所・切替）は実績確認後に反映し、先取りしない。</div>
     <div class="f-col internal"><b>データ品質（内部）</b>　${esc((D.meta.basis||'').slice(0,110))}</div>`;
   document.getElementById('foot2').innerHTML = `
